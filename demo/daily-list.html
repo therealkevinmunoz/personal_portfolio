@@ -1,0 +1,868 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};if(!localStorage.getItem("client-worklist-v1"))localStorage.setItem("client-worklist-v1",JSON.stringify({"a": {"id": "a", "name": "Alder Clinic", "order": 1, "tasks": [{"id": "a1", "text": "Send revised intake form", "status": "today", "done": false, "due": day(0), "doneAt": ""}, {"id": "a2", "text": "Review permissions with admin", "status": "soon", "done": false, "due": day(4), "doneAt": ""}, {"id": "a3", "text": "Draft training outline", "status": "", "done": false, "due": "", "doneAt": ""}, {"id": "a4", "text": "Share meeting notes", "status": "", "done": true, "due": "", "doneAt": day(-2)}]}, "b": {"id": "b", "name": "Birch Logistics", "order": 2, "tasks": [{"id": "b1", "text": "Confirm shipment statuses", "status": "today", "done": false, "due": "", "doneAt": ""}, {"id": "b2", "text": "Test label printing", "status": "today", "done": false, "due": day(1), "doneAt": ""}]}, "c": {"id": "c", "name": "Cedar Foods", "order": 3, "tasks": []}, "d": {"id": "d", "name": "Dogwood Services", "order": 4, "tasks": [{"id": "d1", "text": "Prepare demo data", "status": "", "done": false, "due": "", "doneAt": ""}, {"id": "d2", "text": "Follow up on quote", "status": "", "done": false, "due": day(10), "doneAt": ""}]}}));</script><title>To-Do</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Kintone Design System tokens (product UI) — single light theme, as in the Kintone app */
+:root{
+  color-scheme:light;
+  --kin-red:#EF3F24; --kin-red-light:#F7DEDA;
+  --kin-cerulean:#00AFEC; --kin-sunshine:#FFBA00;
+  --kin-blue-light:#E6F3FD; --kin-yellow-light:#FFF5CC;
+  --kui-header-bg:#2e3134; --kui-subbar-bg:#d4d6d8;
+  --kui-action-blue:#3498db; --kui-action-blue-hover:#2c87c9;
+  --kui-surface:#ffffff; --kui-surface-alt:#f7f8f9; --kui-row-hover:#eef4fb; --kui-border:#e3e7e8;
+  --kui-text:#41464b; --kui-text-muted:#888f96; --kui-underline:#6b7178;
+  --border-default:#D0D0D0;
+  --shadow-card:0 2px 8px rgba(0,0,0,0.08);
+  --shadow-focus-blue:0 0 0 3px rgba(52,152,219,0.30);
+  --radius-sm:6px; --radius-md:8px;
+  --dur-fast:120ms; --ease-standard:cubic-bezier(0.2,0,0.2,1);
+  --font-sans:"Nunito Sans","Open Sans","Proxima Nova",Arial,"Helvetica Neue",Helvetica,sans-serif;
+
+  /* row highlight roles */
+  --today-bg:var(--kin-yellow-light); --today-strong:var(--kin-sunshine); --today-ink:#7a5a00;
+  --soon-bg:var(--kin-blue-light); --soon-strong:var(--kin-cerulean); --soon-ink:#0a6e94;
+}
+*{box-sizing:border-box}
+body{background:var(--kui-surface-alt);color:var(--kui-text);font:14px/1.55 var(--font-sans);}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:none;box-shadow:var(--shadow-focus-blue)}
+
+.subbar{padding:0 16px}
+.subbar-in{max-width:820px;margin:0 auto;min-height:56px;display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;padding-block:8px}
+h1{font-size:18px;line-height:1.3;font-weight:400;margin:0;color:#1a1a1a}
+.date{font-size:13px;color:#5d646a;margin:0}
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--kui-action-blue);font-weight:700;font-size:14px;transition:background var(--dur-fast) var(--ease-standard)}
+.btn:hover{background:var(--kin-blue-light)}
+.btn:active{transform:translateY(1px)}
+
+.wrap{max-width:852px;margin:0 auto;padding:24px 16px 48px}
+.board{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--kui-surface);border-radius:var(--radius-md);box-shadow:var(--shadow-card);overflow:hidden}
+.head{display:flex;align-items:center;gap:8px;padding:12px 12px 12px 16px;border-bottom:1px solid var(--kui-border)}
+.cname-view{display:inline-block;max-width:100%;font:700 18px/1.3 var(--font-sans);color:#1a1a1a;padding:2px 4px;margin-left:-4px;border-radius:4px;cursor:default;overflow-wrap:anywhere}
+.cname{font:700 18px/1.3 var(--font-sans);color:#1a1a1a;max-width:100%}
+/* underline-only text fields */
+.field{border:0;border-bottom:1px solid var(--border-default);border-radius:0;background:transparent;padding:4px 2px;outline:none;box-shadow:none}
+.field:hover{border-bottom-color:var(--kui-text-muted)}
+.field:focus{border-bottom:2px solid var(--kui-underline);padding-bottom:3px;box-shadow:none}
+/* project name and task edits share one underline: 2px, --kui-underline */
+.cname.field,.cname.field:hover,.cname.field:focus{border-bottom:2px solid var(--kui-underline);padding-bottom:3px}
+.row.today .t:focus,.row.today .t:focus-visible{border-bottom-color:var(--today-strong)}
+.row.soon .t:focus,.row.soon .t:focus-visible{border-bottom-color:var(--soon-strong)}
+.field::placeholder{color:var(--kui-text-muted);font-weight:400}
+.dots{margin-left:auto;display:flex;gap:12px;align-items:center;font-size:13px;font-weight:600;color:var(--kui-text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dots .cnt{display:inline-flex;align-items:center;gap:5px}
+.dots i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dots .dt{background:var(--today-strong)} .dots .ds{background:var(--soon-strong)}
+.dots .dn{background:transparent}
+/* X buttons: black, red highlight on hover */
+.x,.chk,.clr-due{flex:none;border:0;background:transparent;color:#1a1a1a;border-radius:var(--radius-sm);display:inline-grid;place-items:center;padding:0;line-height:1;transition:background var(--dur-fast),color var(--dur-fast)}
+.x{width:28px;height:28px;font-size:18px}
+.chk{width:24px;height:24px;font-size:18px;font-weight:600}
+.clr-due{width:20px;height:20px;font-size:14px}
+.x:hover,.chk:hover,.clr-due:hover{background:var(--kin-red);color:#fff}
+.more-wrap{position:relative;flex:none}
+.more{border:0;background:transparent;color:#1a1a1a;width:28px;height:28px;border-radius:var(--radius-sm);display:inline-grid;place-items:center;padding:0}
+.more:hover,.more[aria-expanded="true"]{background:var(--kui-surface-alt)}
+.menu{position:absolute;right:0;top:calc(100% + 4px);z-index:5;background:#fff;border:1px solid var(--kui-border);border-radius:var(--radius-sm);box-shadow:0 6px 18px rgba(0,0,0,0.10);padding:4px;min-width:130px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:#1a1a1a;font-size:12px;font-weight:600;padding:6px 10px;border-radius:4px;white-space:nowrap}
+.menu button:hover,.menu button:focus-visible{background:var(--kui-row-hover);box-shadow:none}
+.menu button.danger:hover,.menu button.danger:focus-visible{background:var(--kin-red);color:#fff}
+.confirm{font-size:12px;font-weight:700;color:var(--kin-red);border:1px solid var(--kin-red);background:#fff;border-radius:var(--radius-sm);padding:4px 10px}
+.confirm:hover{background:var(--kin-red-light)}
+
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 8px;border-bottom:1px solid var(--kui-border);transition:background-color var(--dur-fast) var(--ease-standard)}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--kui-row-hover)}
+.row.today{background:var(--today-bg);color:var(--today-ink);box-shadow:inset 4px 0 0 var(--today-strong)}
+.row.soon{background:var(--soon-bg);color:var(--soon-ink);box-shadow:inset 4px 0 0 var(--soon-strong)}
+.row:focus-visible{box-shadow:inset 0 0 0 2px var(--kui-action-blue)}
+.t{flex:1;min-width:0;border:0;border-bottom:1px solid transparent;border-radius:0;background:transparent;color:inherit;font:inherit;padding:5px 2px}
+.t:hover{border-bottom-color:var(--border-default)}
+.t:focus,.t:focus-visible{outline:none;box-shadow:none;border-bottom:2px solid var(--kui-underline);padding-bottom:4px}
+::selection{background:#cfe6f7;color:inherit}
+.due-wrap{position:relative;flex:none;display:flex;align-items:center;gap:2px}
+.due-pick{position:relative;color:inherit;border-radius:var(--radius-sm);height:26px;min-width:26px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.due-pick:hover{background:rgba(0,0,0,.06)}
+.due-pick:focus-within{background:rgba(0,0,0,.06)}
+.due-pick.kb{padding:0 4px}
+.due-pick.kb > svg,.due-pick.kb > .due-lbl{display:none}
+.due-pick.kb .due-in{position:static;opacity:1;width:auto;height:24px;font:600 12px var(--font-sans);color:inherit;cursor:text;background:transparent}
+.due-pick.kb .due-in::-webkit-calendar-picker-indicator{position:static;width:12px;height:12px;opacity:.6}
+.tag:focus-visible,.chk:focus-visible,.x:focus-visible{box-shadow:none}
+.tag[data-s="today"]:focus-visible{border-color:var(--today-strong);background:var(--today-bg);color:var(--today-ink)}
+.tag[data-s="soon"]:focus-visible{border-color:var(--soon-strong);background:var(--soon-bg);color:var(--soon-ink)}
+.tag[aria-pressed="true"][data-s="today"]:focus-visible{background:var(--today-strong);color:#3d2c00;outline:2px solid var(--today-strong);outline-offset:2px}
+.tag[aria-pressed="true"][data-s="soon"]:focus-visible{background:var(--soon-strong);color:#fff;outline:2px solid var(--soon-strong);outline-offset:2px}
+.chk:focus-visible,.x:focus-visible{background:var(--kin-red);color:#fff}
+.due-pick.over{color:var(--kin-red)}
+.due-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer;font-size:16px;background:transparent}
+.due-in::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer}
+.tags{flex:none;display:flex;gap:4px}
+.tag{border:1px solid var(--border-default);background:#fff;color:var(--kui-text);border-radius:var(--radius-sm);font-size:12px;font-weight:600;padding:3px 10px;line-height:1.3;transition:background var(--dur-fast)}
+.tag[data-s="today"]:hover{border-color:var(--today-strong);background:var(--today-bg);color:var(--today-ink)}
+.tag[data-s="soon"]:hover{border-color:var(--soon-strong);background:var(--soon-bg);color:var(--soon-ink)}
+.tag[aria-pressed="true"][data-s="today"]{background:var(--today-strong);border-color:var(--today-strong);color:#3d2c00}
+.tag[aria-pressed="true"][data-s="soon"]{background:var(--soon-strong);border-color:var(--soon-strong);color:#fff}
+
+.add{padding:8px 16px 10px;border-top:1px solid var(--kui-border)}
+.card > .head + .add{border-top:0}
+.add input{width:100%;color:var(--kui-text);font:inherit}
+.foot{padding:4px 16px 10px}
+.link{border:0;background:transparent;color:var(--kui-action-blue);font-size:13px;font-weight:600;padding:2px 0}
+.link:hover{text-decoration:underline}
+.done-panel{border-top:1px solid var(--kui-border);background:var(--kui-surface-alt)}
+.done-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;border-bottom:1px solid var(--kui-border)}
+.chk-all{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer}
+.cb{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;flex:none;cursor:pointer;background:#fff center/12px 12px no-repeat;border:1.5px solid var(--border-default);border-radius:4px;transition:border-color var(--dur-fast)}
+.cb:hover{border-color:var(--kui-action-blue)}
+.cb:checked{border-color:var(--kui-action-blue);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.2l2.6 2.6L10 3.4' fill='none' stroke='%233498db' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.cb:indeterminate{border-color:var(--kui-action-blue);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6h6' stroke='%233498db' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.cb:focus-visible{box-shadow:var(--shadow-focus-blue)}
+.grip{flex:none;display:inline-grid;place-items:center;width:14px;height:24px;color:var(--kui-text-muted);cursor:grab;opacity:.7;touch-action:none}
+.grip:hover{opacity:1;color:#1a1a1a}
+.grip:active{cursor:grabbing}
+.drag-src{opacity:.35}
+.rows.is-empty{min-height:0}
+.is-dragging .rows.is-empty{min-height:36px;margin:6px 12px;border:1.5px dashed var(--border-default);border-radius:var(--radius-sm)}
+.drop-hot.rows.is-empty{border-color:var(--kui-action-blue)!important;background:var(--kui-row-hover)}
+.row{max-height:200px}
+.row.leaving{transform:translateY(16px);opacity:0;max-height:0!important;padding-block:0;border-bottom-width:0;overflow:hidden;transition:transform 280ms var(--ease-standard),opacity 240ms var(--ease-standard),max-height 280ms var(--ease-standard),padding 280ms var(--ease-standard)}
+.drow{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;border-bottom:1px solid var(--kui-border);font-size:13px}
+.drow:last-child{border-bottom:0}
+.dtext{flex:1;min-width:0;color:var(--kui-text);overflow-wrap:anywhere}
+.dwhen{font-size:12px;color:var(--kui-text-muted);white-space:nowrap}
+.btn-del{border:1px solid var(--border-default);background:#fff;color:#1a1a1a;border-radius:var(--radius-sm);font-size:12px;font-weight:600;padding:3px 10px;line-height:1.3;white-space:nowrap}
+.btn-del:hover:not(:disabled){background:var(--kin-red);border-color:var(--kin-red);color:#fff}
+.btn-del:disabled{opacity:.5;cursor:not-allowed}
+.none{padding:40px 16px;text-align:center;color:var(--kui-text-muted)}
+.actions{display:flex;align-items:center;gap:8px}
+.copy-wrap{position:relative;display:inline-flex}
+.icon-btn{width:36px;height:36px;border:0;border-radius:var(--radius-sm);background:transparent;color:#1a1a1a;display:inline-grid;place-items:center;padding:0;transition:background var(--dur-fast)}
+.icon-btn:hover{background:rgba(0,0,0,.07)}
+.copy-msg{position:absolute;top:calc(100% + 6px);right:0;white-space:nowrap;font-size:12px;font-weight:600;color:#fff;background:#1a1a1a;border-radius:4px;padding:4px 8px;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity 150ms,transform 150ms;z-index:6}
+.copy-msg.show{opacity:1;transform:none}
+.fallback-wrap{max-width:852px;margin:0 auto;padding:0 16px}
+.copy-fallback{display:block;width:100%;min-height:180px;margin-top:10px;font:13px/1.5 var(--font-sans);color:var(--kui-text);border:1px solid var(--border-default);border-radius:var(--radius-sm);padding:10px}
+.status{margin-top:28px;font-size:12px;color:var(--kui-text-muted)}
+.status.err{color:var(--kin-red)}
+
+@media (max-width:520px){
+  .row{flex-wrap:wrap;row-gap:2px}
+  .t{flex-basis:calc(100% - 60px)}
+  .due-wrap{margin-left:32px}
+  .drow{flex-wrap:wrap}
+  .tags{margin-left:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* left project navigation */
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:24px;padding-left:16px}
+.main{min-width:0}
+.side{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;padding:22px 0 24px}
+.side h2{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--kui-text-muted);margin:0}
+.side-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px 10px}
+.spot-btn{border:0;background:transparent;color:var(--kui-text);width:28px;height:28px;border-radius:var(--radius-sm);display:inline-grid;place-items:center;padding:0}
+.spot-btn:hover{background:rgba(0,0,0,.06)}
+.spot-btn[aria-pressed="true"]{background:var(--kin-blue-light);color:var(--kui-action-blue)}
+.spot-pill{border:1px solid var(--kui-action-blue);background:var(--kin-blue-light);color:var(--kui-action-blue);font-size:12px;font-weight:600;border-radius:999px;padding:4px 12px}
+.spot-pill:hover{background:#d6ebfb}
+.spot-note{font-size:12px;color:var(--kui-text-muted);margin:0 0 8px 10px}
+.spot-exit{border:0;background:transparent;color:var(--kui-action-blue);font-size:13px;font-weight:600;padding:2px 10px;margin:0 0 6px}
+.spot-exit:hover{text-decoration:underline}
+.side ul.picking button,.side ul.picking button[aria-current]{background:transparent;color:var(--kui-text);font-weight:400;outline:1px dashed var(--border-default);outline-offset:-1px;margin-bottom:2px}
+.side ul.picking button:hover{background:var(--kin-blue-light);color:var(--kui-action-blue);outline-color:var(--kui-action-blue)}
+.cal{background:#fff;border-radius:var(--radius-md);box-shadow:var(--shadow-card);padding:10px 10px 8px;margin:0 0 20px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
+.cal-title{flex:1;border:0;text-align:center;background:transparent;font-size:12px;font-weight:700;color:#1a1a1a;padding:2px 4px;border-radius:4px;white-space:nowrap}
+.cal-title:hover{background:rgba(0,0,0,.05)}
+.cal-nav{flex:none;border:0;background:transparent;width:20px;height:24px;border-radius:4px;color:var(--kui-text);font-size:16px;line-height:1;display:inline-grid;place-items:center;padding:0}
+.cal-nav:hover{background:rgba(0,0,0,.05)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-variant-numeric:tabular-nums}
+.cal-dow{font-size:11px;font-weight:700;color:var(--kui-text-muted);padding:2px 0}
+.cal-day{font-size:12px;line-height:26px;height:26px;border-radius:50%;color:var(--kui-text)}
+.cal-day.wknd{color:var(--kui-text-muted)}
+.cal-day.out{color:#c4c9cd}
+.cal-day.today{background:var(--kui-action-blue);color:#fff;font-weight:700}
+.side ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.side ul button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--kui-text);font-size:14px;padding:6px 10px;border-radius:var(--radius-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side ul button:hover{background:rgba(0,0,0,.05)}
+.side ul button[aria-current="true"]{background:var(--kin-blue-light);color:var(--kui-action-blue);font-weight:600}
+.side ul button.unnamed{color:var(--kui-text-muted);font-style:italic}
+.card{scroll-margin-top:16px}
+@media (max-width:1115px){ .shell{display:block;padding-left:0} .side{display:none} }
+</style>
+
+<div class="shell">
+<nav class="side" id="side" aria-label="Projects"></nav>
+<div class="main">
+<div class="subbar"><div class="subbar-in">
+  <div class="actions">
+    <button class="btn" id="add-client">New Project</button>
+    <span class="copy-wrap">
+      <button class="icon-btn" id="copy-list" type="button" title="Copy list to clipboard" aria-label="Copy list to clipboard"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+      <span class="copy-msg" id="copy-msg" role="status"></span>
+    </span>
+  </div>
+</div></div>
+<div class="fallback-wrap"><textarea id="copy-fallback" class="copy-fallback" readonly hidden aria-label="List to copy"></textarea></div>
+
+<div class="wrap">
+  <main class="board" id="board"></main>
+  <div class="status" id="status">Loading…</div>
+</div>
+</div>
+</div>
+
+<script>
+(function(){
+const LS = "client-worklist-v1";
+const board = document.getElementById("board");
+let clients = {};
+let filter = "all";
+let db = null;
+const pending = new Set();
+const timers = {};
+const showDone = {};
+const confirming = {};
+let deferred = false;
+
+const uid = () => Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-4);
+const todayISO = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for (const k in (attrs||{})){
+    const v = attrs[k];
+    if (v === false || v == null) continue;
+    if (k === "value") el.value = v;
+    else if (k.startsWith("on")) el[k] = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  kids.flat().forEach(c => c != null && el.append(c.nodeType ? c : document.createTextNode(c)));
+  return el;
+}
+
+/* ---------- storage ---------- */
+const isBlank = c => !c || !String(c.name||"").trim();
+function saveLocal(){ try{ const keep={}; for (const id in clients) if (!isBlank(clients[id]) && !unsaved.has(id)) keep[id]=clients[id]; localStorage.setItem(LS, JSON.stringify(keep)); }catch(e){} }
+function loadLocal(){ try{ const r = localStorage.getItem(LS); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+function setStatus(msg, err){ const s=document.getElementById("status"); s.textContent=msg; s.classList.toggle("err", !!err); }
+
+function normalize(d){
+  return { id:d.id, name:String(d.name||"Untitled"), order:Number(d.order)||0,
+    tasks:Array.isArray(d.tasks) ? d.tasks.map(t=>({id:t.id||uid(), text:String(t.text||""), status:t.status==="today"||t.status==="soon"?t.status:"", done:!!t.done, doneAt:t.doneAt||"", due:t.due||""})) : [] };
+}
+function docsOf(snap){
+  let arr = Array.isArray(snap) ? snap : (snap && (snap.docs || snap.items || snap.documents)) || [];
+  if (!Array.isArray(arr) && typeof arr === "object") arr = Object.values(arr);
+  return arr.map(d => {
+    const data = typeof d.data === "function" ? d.data() : (d.data && typeof d.data === "object" ? d.data : d);
+    const rawId = (data && data.id) || d.id || "";
+    return Object.assign({}, data, { id: String(rawId).split("/").pop() });
+  }).filter(d => d.id);
+}
+
+/* Unsynced project ids are remembered in this browser so edits made just before leaving are re-sent next time. */
+const DIRTY = "client-worklist-dirty";
+function loadDirty(){ try{ return new Set(JSON.parse(localStorage.getItem(DIRTY) || "[]")); }catch(e){ return new Set(); } }
+const dirty = loadDirty();
+function saveDirty(){ try{ localStorage.setItem(DIRTY, JSON.stringify([...dirty])); }catch(e){} }
+
+function touch(cid){
+  saveLocal();
+  if (unsaved.has(cid)) return; // a new project is saved only when you press Enter on its name
+  dirty.add(cid); saveDirty();
+  if (!db) return;
+  pending.add(cid);
+  clearTimeout(timers[cid]);
+  setStatus("Saving…");
+  timers[cid] = setTimeout(() => { timers[cid] = null; persist(cid); }, 400);
+}
+function flush(cid){
+  if (!timers[cid]) return;
+  clearTimeout(timers[cid]); timers[cid] = null;
+  persist(cid);
+}
+function flushAll(){ saveLocal(); Object.keys(timers).forEach(flush); }
+window.addEventListener("pagehide", flushAll);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushAll(); });
+async function persist(cid){
+  const c = clients[cid];
+  try{
+    const ref = db.doc("clients/" + cid);
+    if (c) await ref.set(JSON.parse(JSON.stringify(c)));
+    else await ref.delete();
+    if (!timers[cid]){ dirty.delete(cid); saveDirty(); }
+    setStatus("All changes saved · " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}));
+  }catch(e){
+    setStatus("Couldn't save to the cloud (" + ((e && (e.code || e.message)) || "error") + "). Changes are kept in this browser.", true);
+  }finally{
+    if (!timers[cid]) pending.delete(cid);   // keep protecting local edits typed while this save was in flight
+  }
+}
+
+function onSnap(snap){
+  const next = {};
+  docsOf(snap).forEach(d => next[d.id] = normalize(d));
+  pending.forEach(id => { if (clients[id]) next[id] = clients[id]; else delete next[id]; });
+  fresh.forEach(id => { if (clients[id]) next[id] = clients[id]; });
+  clients = next;
+  purgeOld();
+  saveLocal();
+  requestRender();
+}
+
+/* ---------- mutations ---------- */
+const fresh = new Set();   // new clients stay pinned at the top until you click away from them
+const unsaved = new Set(); // new clients not yet written to the cloud
+const sorted = () => Object.values(clients).sort((a,b)=>
+  (fresh.has(b.id) - fresh.has(a.id)) || a.name.localeCompare(b.name, undefined, {sensitivity:"base", numeric:true}));
+function findTask(cid, tid){ return ((clients[cid] && clients[cid].tasks) || []).find(t => t.id === tid); }
+function patchTask(cid, tid, patch){ const t = findTask(cid, tid); if(!t) return; Object.assign(t, patch); touch(cid); render(); }
+function setStatusOf(cid, tid, s){ const t=findTask(cid,tid); if(!t) return; patchTask(cid, tid, {status: t.status === s ? "" : s, done: false}); }
+function toggleDone(cid, tid){ const t=findTask(cid,tid); if(!t) return; patchTask(cid, tid, t.done ? {done:false, doneAt:""} : {done:true, doneAt:todayISO()}); }
+// Crossed-off tasks are kept through the Sunday of the week they were crossed off, then removed.
+function keepUntil(iso){ const d=new Date(iso+"T00:00"); d.setDate(d.getDate() + ((7 - d.getDay()) % 7)); return d; }
+function purgeOld(){
+  const today = new Date(todayISO()+"T00:00");
+  Object.values(clients).forEach(c => {
+    let changed = false;
+    c.tasks.forEach(t => { if (t.done && !t.doneAt){ t.doneAt = todayISO(); changed = true; } });
+    const before = c.tasks.length;
+    c.tasks = c.tasks.filter(t => !(t.done && today > keepUntil(t.doneAt)));
+    if (changed || c.tasks.length !== before) touch(c.id);
+  });
+}
+function removeTask(cid, tid){ const c=clients[cid]; if(!c) return; c.tasks = c.tasks.filter(t=>t.id!==tid); touch(cid); render(); }
+function addTask(cid, text){
+  const c = clients[cid]; if(!c || !text.trim()) return;
+  c.tasks.push({id:uid(), text:text.trim(), status:"", done:false, due:""});
+  touch(cid); render();
+  const inp = board.querySelector('[data-add="'+cid+'"]'); if (inp) inp.focus();
+}
+function addClient(){
+  if (spotlight){ spotlight = null; picking = false; try{ localStorage.removeItem(SPOT); }catch(e){} }
+  const pendingBlank = [...fresh].find(id => clients[id] && isBlank(clients[id]));
+  if (pendingBlank){ const n = board.querySelector('[data-cname="'+pendingBlank+'"]'); if (n){ n.focus(); n.scrollIntoView({block:"center", behavior:"smooth"}); } return; }
+  const id = uid();
+  const max = Math.max(0, ...Object.values(clients).map(c=>c.order));
+  clients[id] = {id, name:"", order:max+1, tasks:[]};
+  fresh.add(id); unsaved.add(id);
+  slideNext = '.card[data-card="'+id+'"]';
+  render();
+  const n = board.querySelector('[data-cname="'+id+'"]'); if (n){ n.focus(); n.scrollIntoView({block:"center", behavior:"smooth"}); }
+}
+function discardNewProject(id){
+  const card = board.querySelector('.card[data-card="'+id+'"]');
+  const go = () => { fresh.delete(id); unsaved.delete(id); delete clients[id]; render(); };
+  card ? slideClose(card, go) : go();
+}
+function saveNewProject(id){
+  unsaved.delete(id); fresh.delete(id);
+  touch(id);
+  flipCards(() => render());
+  const ad = board.querySelector('[data-add="'+id+'"]');
+  if (ad){ ad.focus({preventScroll:true}); setTimeout(() => ad.closest(".card").scrollIntoView({block:"nearest", behavior:"smooth"}), 340); }
+}
+function flipCards(mutate){
+  const before = new Map([...board.querySelectorAll(".card")].map(el => [el.dataset.card, el.getBoundingClientRect().top]));
+  mutate();
+  if (reduceMotion()) return;
+  board.querySelectorAll(".card").forEach(el => {
+    const b = before.get(el.dataset.card); if (b == null) return;
+    const dy = b - el.getBoundingClientRect().top; if (!dy) return;
+    el.style.transition = "none"; el.style.transform = "translateY(" + dy + "px)";
+    void el.offsetHeight;
+    el.style.transition = "transform 340ms cubic-bezier(0.2,0,0.2,1)"; el.style.transform = "";
+    setTimeout(() => { el.style.transition = ""; }, 420);
+  });
+}
+function removeClient(cid){ delete clients[cid]; delete confirming[cid]; touch(cid); render(); }
+
+/* ---------- render ---------- */
+function isEditing(){ const a=document.activeElement; return !!(a && board.contains(a) && a.tagName === "INPUT" && a.type === "text"); }
+function requestRender(){ if (isEditing() || drag) deferred = true; else render(); }
+board.addEventListener("focusout", () => setTimeout(() => { if (deferred && !isEditing() && !drag){ deferred=false; render(); } }, 0));
+
+function relLabel(due){
+  if (!due) return null;
+  const d = Math.round((new Date(due+"T00:00") - new Date(todayISO()+"T00:00"))/86400000);
+  return { d, over: d < 0, txt: d === 0 ? "Today" : d === 1 ? "Tomorrow" : fmtDate(due) };
+}
+function fmtDate(iso){ return new Date(iso+"T00:00").toLocaleDateString([], {month:"short", day:"numeric"}); }
+
+const editingName = new Set();  // existing clients being renamed (double-click)
+const checked = new Set();      // completed task ids ticked for bulk delete
+const SVGNS = "http://www.w3.org/2000/svg";
+function calIcon(){
+  const svg = document.createElementNS(SVGNS,"svg");
+  svg.setAttribute("viewBox","0 0 24 24"); svg.setAttribute("width","16"); svg.setAttribute("height","16");
+  svg.setAttribute("fill","none"); svg.setAttribute("stroke","currentColor"); svg.setAttribute("stroke-width","2");
+  svg.setAttribute("stroke-linecap","round"); svg.setAttribute("stroke-linejoin","round"); svg.setAttribute("aria-hidden","true");
+  [["rect",{x:"3",y:"4",width:"18",height:"18",rx:"2"}],["line",{x1:"16",y1:"2",x2:"16",y2:"6"}],["line",{x1:"8",y1:"2",x2:"8",y2:"6"}],["line",{x1:"3",y1:"10",x2:"21",y2:"10"}]]
+    .forEach(([tag,at]) => { const el=document.createElementNS(SVGNS,tag); for(const k in at) el.setAttribute(k,at[k]); svg.append(el); });
+  return svg;
+}
+
+let menuFor = null;   // project whose options menu is open
+document.addEventListener("click", () => { if (menuFor){ menuFor = null; render(); } });
+function dotsIcon(){
+  const svg = document.createElementNS(SVGNS,"svg");
+  svg.setAttribute("viewBox","0 0 4 16"); svg.setAttribute("width","4"); svg.setAttribute("height","16"); svg.setAttribute("fill","currentColor"); svg.setAttribute("aria-hidden","true");
+  [3,8,13].forEach(y => { const c=document.createElementNS(SVGNS,"circle"); c.setAttribute("cx","2"); c.setAttribute("cy",y); c.setAttribute("r","1.6"); svg.append(c); });
+  return svg;
+}
+function nameNode(c){
+  const editing = fresh.has(c.id) || editingName.has(c.id);
+  if (!editing){
+    return h("span",{class:"cname-view", "data-cname":c.id}, c.name);
+  }
+  const before = c.name;
+  const inp = h("input",{class:"cname field", id:"cname-"+c.id, type:"text", value:c.name, placeholder:"Project name", "aria-label":"Project name", "data-cname":c.id, size:String(Math.max(12, c.name.length+2))});
+  inp.oninput = () => { const lc = clients[c.id] || c; lc.name = inp.value; inp.size = Math.max(12, inp.value.length+2); touch(c.id); };
+  inp.onkeydown = e => {
+    if (e.key==="Enter"){ e.preventDefault(); if (fresh.has(c.id)){ if (c.name.trim()) saveNewProject(c.id); } else inp.blur(); }
+    else if (e.key==="Escape" && !fresh.has(c.id)){ (clients[c.id] || c).name = before; touch(c.id); inp.blur(); }
+  };
+  inp.onblur = () => {
+    if (fresh.has(c.id)) return;                 // new-client flow handles its own blur
+    const lc = clients[c.id] || c;
+    if (!lc.name.trim()){ lc.name = before; touch(c.id); }
+    flush(c.id);
+    editingName.delete(c.id);
+    if (inp.isConnected) inp.replaceWith(nameNode(c));
+  };
+  return inp;
+}
+
+/* ---------- left navigation ---------- */
+let calView = null;   // {y, m} month shown in the mini calendar
+function buildCal(){
+  const now = new Date(todayISO() + "T00:00");
+  if (!calView) calView = { y: now.getFullYear(), m: now.getMonth() };
+  const { y, m } = calView;
+  const first = new Date(y, m, 1);
+  const start = new Date(y, m, 1 - first.getDay());          // weeks start on Sunday
+  const weeks = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+  const shift = d => { calView = { y: new Date(y, m + d, 1).getFullYear(), m: new Date(y, m + d, 1).getMonth() }; renderSide(sorted()); };
+  const grid = h("div",{class:"cal-grid", role:"grid"});
+  ["S","M","T","W","T","F","S"].forEach(d => grid.append(h("div",{class:"cal-dow", "aria-hidden":"true"}, d)));
+  for (let i = 0; i < weeks * 7; i++){
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const isToday = d.getTime() === now.getTime();
+    const cls = "cal-day" + (d.getMonth() !== m ? " out" : "") + ((d.getDay() === 0 || d.getDay() === 6) ? " wknd" : "") + (isToday ? " today" : "");
+    grid.append(h("div",{class:cls, "aria-current": isToday ? "date" : null, "aria-label": d.toLocaleDateString([], {weekday:"long", month:"long", day:"numeric"})}, String(d.getDate())));
+  }
+  return h("div",{class:"cal"},
+    h("div",{class:"cal-head"},
+      h("button",{class:"cal-nav", type:"button", "aria-label":"Previous month", onclick:() => shift(-1)}, "‹"),
+      h("button",{class:"cal-title", type:"button", title:"Back to this month", onclick:() => { calView = null; renderSide(sorted()); }}, first.toLocaleDateString([], {month:"long", year:"numeric"})),
+      h("button",{class:"cal-nav", type:"button", "aria-label":"Next month", onclick:() => shift(1)}, "›")),
+    grid);
+}
+let lastDay = todayISO();
+setInterval(() => { const t = todayISO(); if (t !== lastDay){ lastDay = t; calView = null; render(); } }, 60000);
+let activeNav = null;
+/* Spotlight: show one project only (for screen sharing). Remembered in this browser so a reload doesn't reveal the rest. */
+const SPOT = "client-worklist-spotlight";
+let spotlight = (() => { try{ return localStorage.getItem(SPOT) || null; }catch(e){ return null; } })();
+let picking = false;
+function setSpotlight(id){
+  spotlight = id; picking = false;
+  try{ id ? localStorage.setItem(SPOT, id) : localStorage.removeItem(SPOT); }catch(e){}
+  activeNav = id || null;
+  render();
+  window.scrollTo({top:0, behavior: reduceMotion() ? "auto" : "smooth"});
+}
+function visibleProjects(){
+  const list = sorted();
+  if (spotlight && !clients[spotlight] && Object.keys(clients).length) { spotlight = null; try{ localStorage.removeItem(SPOT); }catch(e){} }
+  return spotlight ? list.filter(c => c.id === spotlight) : list;
+}
+function spotIcon(){
+  const svg = document.createElementNS(SVGNS,"svg");
+  svg.setAttribute("viewBox","0 0 24 24"); svg.setAttribute("width","16"); svg.setAttribute("height","16"); svg.setAttribute("fill","none");
+  svg.setAttribute("stroke","currentColor"); svg.setAttribute("stroke-width","2"); svg.setAttribute("stroke-linecap","round"); svg.setAttribute("stroke-linejoin","round"); svg.setAttribute("aria-hidden","true");
+  [["path",{d:"M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"}],["line",{x1:"6",y1:"6",x2:"18",y2:"6"}],["line",{x1:"12",y1:"12",x2:"12",y2:"12.01"}]]
+    .forEach(([tag,at]) => { const el=document.createElementNS(SVGNS,tag); for (const k in at) el.setAttribute(k,at[k]); svg.append(el); });
+  return svg;
+}
+function renderSide(list){
+  const side = document.getElementById("side");
+  const ul = h("ul",{class: picking ? "picking" : null});
+  list.forEach(c => {
+    const b = h("button",{type:"button", class: isBlank(c) ? "unnamed" : null, "data-nav-to":c.id, "aria-current":String(!picking && activeNav === c.id), title: picking ? "Spotlight " + (c.name || "this project") : (c.name || "New project"),
+      onclick:() => {
+        if (picking){ if (!isBlank(c)) setSpotlight(c.id); return; }
+        const card = board.querySelector('.card[data-card="'+c.id+'"]');
+        if (card){ activeNav = c.id; markNav(); card.scrollIntoView({behavior: reduceMotion() ? "auto" : "smooth", block:"start"}); } }},
+      c.name || "New project");
+    ul.append(h("li", null, b));
+  });
+  const on = !!spotlight;
+  const spotBtn = h("button",{type:"button", class:"spot-btn", "aria-pressed":String(on || picking),
+    title: on ? "Turn off spotlight" : picking ? "Cancel" : "Spotlight one project",
+    "aria-label": on ? "Turn off spotlight" : "Spotlight one project",
+    onclick:() => { if (on) setSpotlight(null); else { picking = !picking; render(); } }}, spotIcon());
+  const head = h("div",{class:"side-head"}, h("h2", null, on ? "Spotlight" : "Projects"), spotBtn);
+  side.replaceChildren(buildCal(), head, ul);
+  if (!activeNav || !clients[activeNav]) setTimeout(updateActiveFromScroll, 0);
+}
+function markNav(){ document.querySelectorAll("#side [data-nav-to]").forEach(b => b.setAttribute("aria-current", String(b.dataset.navTo === activeNav))); }
+function updateActiveFromScroll(){
+  const cards = [...board.querySelectorAll(".card")]; if (!cards.length) return;
+  let cur = cards[0].dataset.card;
+  cards.forEach(el => { if (el.getBoundingClientRect().top <= 120) cur = el.dataset.card; });
+  if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 4) cur = cards[cards.length-1].dataset.card;
+  if (cur !== activeNav){ activeNav = cur; markNav(); }
+}
+let navTick = false;
+window.addEventListener("scroll", () => { if (!navTick){ navTick = true; requestAnimationFrame(() => { navTick = false; updateActiveFromScroll(); }); } }, {passive:true});
+
+/* slide open / closed */
+let slideNext = null;
+const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function slideOpen(el){
+  if (reduceMotion()) return;
+  const hgt = el.scrollHeight;
+  el.style.overflow = "hidden"; el.style.height = "0px"; el.style.opacity = "0";
+  void el.offsetHeight;
+  el.style.transition = "height 260ms cubic-bezier(0.2,0,0.2,1), opacity 220ms ease";
+  el.style.height = hgt + "px"; el.style.opacity = "1";
+  const clear = () => { el.style.height = el.style.overflow = el.style.transition = el.style.opacity = ""; };
+  el.addEventListener("transitionend", function te(e){ if (e.propertyName === "height"){ el.removeEventListener("transitionend", te); clear(); } });
+  setTimeout(clear, 400);
+}
+function slideClose(el, then){
+  if (!el || reduceMotion()){ then(); return; }
+  el.style.overflow = "hidden"; el.style.height = el.scrollHeight + "px";
+  void el.offsetHeight;
+  el.style.transition = "height 240ms cubic-bezier(0.2,0,0.2,1), opacity 200ms ease";
+  el.style.height = "0px"; el.style.opacity = "0";
+  let done = false; const fin = () => { if (!done){ done = true; then(); } };
+  el.addEventListener("transitionend", e => { if (e.propertyName === "height") fin(); });
+  setTimeout(fin, 350);
+}
+
+function render(){
+  const a = document.activeElement;
+  const keepRow = a && a.classList && a.classList.contains("row") ? a.dataset.t : null;
+  const keepId = a && board.contains(a) && a.tagName === "INPUT" && a.id ? a.id : null;
+  const keepFk = a && board.contains(a) && a.dataset ? a.dataset.fk : null;
+
+  const list = visibleProjects();
+  renderSide(picking ? sorted() : list);
+  board.replaceChildren();
+  list.forEach(c => {
+    const open = c.tasks.filter(t=>!t.done);
+    const done = c.tasks.filter(t=>t.done);
+    const cT = open.filter(t=>t.status==="today").length, cS = open.filter(t=>t.status==="soon").length;
+    const N = open.length;
+
+    const cnt = (n, cls) => h("span",{class:"cnt"}, cls ? h("i",{class:cls}) : null, String(n));
+    const dots = h("div",{class:"dots", title: N+" open · "+cT+" today · "+cS+" soon"},
+      (cT || cS) ? [cT ? cnt(cT,"dt") : null, cS ? cnt(cS,"ds") : null, (N-cT-cS) ? cnt(N-cT-cS,"dn") : null] : (N ? cnt(N) : null));
+
+    const isOpen = menuFor === c.id;
+    const moreBtn = h("button",{class:"more", title:"More options", "aria-label":"More options for "+(c.name||"project"), "aria-haspopup":"menu", "aria-expanded":String(isOpen),
+      onclick:e => { e.stopPropagation(); menuFor = isOpen ? null : c.id; render(); if (menuFor){ const m=board.querySelector(".menu button"); if(m) m.focus(); } }}, dotsIcon());
+    const menu = isOpen ? h("div",{class:"menu", role:"menu", onclick:e=>e.stopPropagation()},
+      h("button",{role:"menuitem", onclick:()=>{ menuFor = null; editingName.add(c.id); render(); const n = board.querySelector('input[data-cname="'+c.id+'"]'); if (n){ n.focus(); n.select(); } }, onkeydown:e=>{ if(e.key==="Escape"){ menuFor=null; render(); } }}, "Rename project"),
+      h("button",{role:"menuitem", class:"danger", onclick:()=>{ menuFor = null; removeClient(c.id); }, onkeydown:e=>{ if(e.key==="Escape"){ menuFor=null; render(); } }}, "Delete project")) : null;
+    const del = fresh.has(c.id)
+      ? h("button",{class:"x", title:"Discard new project", "aria-label":"Discard new project", onclick:()=>discardNewProject(c.id)}, "×")
+      : h("div",{class:"more-wrap"}, moreBtn, menu);
+
+    const card = h("section",{class:"card", "data-card":c.id, "aria-label":c.name || "New project"}, h("div",{class:"head"}, nameNode(c), dots, del));
+
+    const rows = h("div",{class:"rows"+(open.length?"":" is-empty"), "data-zone":"open", "data-c":c.id});
+    open.forEach(t => rows.append(taskRow(c,t)));
+    card.append(rows);
+
+
+    const inp = h("input",{class:"field", type:"text", id:"add-"+c.id, "data-col":"0", "data-fk":"a:"+c.id, placeholder:"Add Task", "data-add":c.id, "aria-label":"Add a task for "+(c.name||"this project")});
+    inp.onkeydown = e => { if (e.key==="Enter"){ e.preventDefault(); addTask(c.id, inp.value); } };
+    card.append(h("div",{class:"add", "data-nav":""}, inp));
+
+    const openDone = !!showDone[c.id] && done.length > 0;
+    if (done.length){
+      card.append(h("div",{class:"foot"},
+        h("button",{class:"link", "aria-expanded":String(openDone), onclick:()=>{
+          if (openDone){ const p = board.querySelector('.done-panel[data-panel="'+c.id+'"]'); slideClose(p, () => { showDone[c.id] = false; render(); }); }
+          else { showDone[c.id] = true; slideNext = '.done-panel[data-panel="'+c.id+'"]'; render(); } }}, (openDone ? "Hide completed" : "Show completed") + " (" + done.length + ")")));
+      if (openDone) card.append(completedPanel(c, done));
+    }
+    board.append(card);
+  });
+  if (!list.length) board.append(h("div",{class:"none"}, "No projects yet. Use “New Project” to start."));
+  if (slideNext){ const el = board.querySelector(slideNext); slideNext = null; if (el) slideOpen(el); }
+  if (keepRow){ const r = board.querySelector('.row[data-t="'+keepRow+'"]'); if (r) r.focus({preventScroll:true}); }
+  else if (keepFk){ const el = board.querySelector('[data-fk="'+keepFk+'"]'); if (el) el.focus({preventScroll:true}); }
+  else if (keepId){ const el = document.getElementById(keepId); if (el) el.focus({preventScroll:true}); }
+}
+
+function completedPanel(c, done){
+  const ids = done.map(t=>t.id);
+  const nChecked = ids.filter(id=>checked.has(id)).length;
+  const all = nChecked === ids.length;
+  const allBox = h("input",{type:"checkbox", id:"chkall-"+c.id, class:"cb"});
+  allBox.checked = all; allBox.indeterminate = nChecked > 0 && !all;
+  allBox.onchange = () => { ids.forEach(id => allBox.checked ? checked.add(id) : checked.delete(id)); render(); };
+  const delSel = nChecked ? h("button",{class:"btn-del", onclick:()=>{
+      c.tasks = c.tasks.filter(t => !(t.done && checked.has(t.id))); ids.forEach(id=>checked.delete(id)); touch(c.id); render(); }},
+    all ? "Delete" : "Delete (" + nChecked + ")") : null;
+  const bar = h("div",{class:"done-bar"}, h("label",{class:"chk-all", for:"chkall-"+c.id}, allBox, "Select All"), delSel);
+  const list = h("div",{class:"done-list"});
+  done.forEach(t => {
+    const box = h("input",{type:"checkbox", class:"cb", id:"cb-"+t.id, "aria-label":"Select "+t.text});
+    box.checked = checked.has(t.id);
+    box.onchange = () => { box.checked ? checked.add(t.id) : checked.delete(t.id); render(); };
+    const row = h("div",{class:"drow", tabindex:"0", "data-t":t.id, "data-c":c.id},
+      grip(),
+      box,
+      h("span",{class:"dtext"}, t.text),
+      h("span",{class:"dwhen"}, t.doneAt ? "Completed " + fmtDate(t.doneAt) : "Completed"),
+      h("button",{class:"btn-del", onclick:()=>{ checked.delete(t.id); removeTask(c.id,t.id); }}, "Delete"));
+    row.onkeydown = e => { if (e.target===row && e.altKey && (e.key==="ArrowUp"||e.key==="ArrowDown")){ e.preventDefault(); nudge(c.id,t.id,e.key==="ArrowUp"?-1:1); } };
+    list.append(row);
+  });
+  return h("div",{class:"done-panel", "data-panel":c.id}, bar, list);
+}
+
+/* ---------- drag & drop ---------- */
+function grip(){
+  const g = h("span",{class:"grip", title:"Drag to move", "aria-hidden":"true"});
+  const svg = document.createElementNS(SVGNS,"svg");
+  svg.setAttribute("viewBox","0 0 10 16"); svg.setAttribute("width","10"); svg.setAttribute("height","16"); svg.setAttribute("fill","currentColor");
+  [[3,3],[7,3],[3,8],[7,8],[3,13],[7,13]].forEach(([x,y]) => { const c=document.createElementNS(SVGNS,"circle"); c.setAttribute("cx",x); c.setAttribute("cy",y); c.setAttribute("r","1.4"); svg.append(c); });
+  g.append(svg);
+  g.addEventListener("pointerdown", () => { const r = g.closest("[data-t]"); if (r) r.draggable = true; });
+  g.addEventListener("pointerup", () => { const r = g.closest("[data-t]"); if (r && !drag) r.draggable = false; });
+  return g;
+}
+function moveTask(fromCid, tid, toCid, toDone, index){
+  const src = clients[fromCid], dst = clients[toCid]; if (!src || !dst) return;
+  const i = src.tasks.findIndex(t => t.id === tid); if (i < 0) return;
+  const [t] = src.tasks.splice(i,1);
+  if (toDone && !t.done){ t.done = true; t.doneAt = todayISO(); t.status = ""; }
+  if (!toDone && t.done){ t.done = false; t.doneAt = ""; checked.delete(t.id); }
+  const same = dst.tasks.filter(x => !!x.done === toDone);
+  if (index < same.length) dst.tasks.splice(dst.tasks.indexOf(same[index]), 0, t);
+  else if (same.length) dst.tasks.splice(dst.tasks.indexOf(same[same.length-1]) + 1, 0, t);
+  else dst.tasks.push(t);
+  touch(fromCid); if (toCid !== fromCid) touch(toCid);
+  render();
+}
+function nudge(cid, tid, dir){
+  const c = clients[cid]; const t = findTask(cid, tid); if (!t) return;
+  const same = c.tasks.filter(x => !!x.done === !!t.done);
+  const i = same.indexOf(t) + dir; if (i < 0 || i >= same.length) return;
+  moveTask(cid, tid, cid, !!t.done, i);
+}
+let drag = null;
+function flip(zones, mutate){
+  const els = [];
+  zones.forEach(z => z && [...z.children].forEach(el => { if (el !== drag.el) els.push(el); }));
+  const first = new Map(els.map(el => [el, el.getBoundingClientRect().top]));
+  mutate();
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  els.forEach(el => {
+    const dy = first.get(el) - el.getBoundingClientRect().top;
+    if (!dy) return;
+    el.style.transition = "none";
+    el.style.transform = "translateY(" + dy + "px)";
+    void el.offsetHeight;
+    el.style.transition = "transform 180ms cubic-bezier(0.2,0,0.2,1)";
+    el.style.transform = "";
+  });
+}
+board.addEventListener("dragstart", e => {
+  const r = e.target.closest && e.target.closest("[data-t]");
+  if (!r || !r.draggable) return;
+  drag = { cid:r.dataset.c, tid:r.dataset.t, el:r, home:r.parentElement, target:null };
+  e.dataTransfer.effectAllowed = "move";
+  try{ e.dataTransfer.setData("text/plain", r.dataset.t); }catch(_){}
+  setTimeout(() => { r.classList.add("drag-src"); document.body.classList.add("is-dragging"); }, 0);
+});
+board.addEventListener("dragover", e => {
+  if (!drag) return;
+  const zone = e.target.closest && e.target.closest("[data-zone]");   // only active lists accept drops
+  if (!zone) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = "move";
+  const items = [...zone.children].filter(x => x.dataset && x.dataset.t && x !== drag.el);
+  let idx = items.length;
+  for (let i = 0; i < items.length; i++){ const b = items[i].getBoundingClientRect(); if (e.clientY < b.top + b.height/2){ idx = i; break; } }
+  const same = drag.target && drag.target.zone === zone && drag.target.idx === idx;
+  drag.target = { zone, cid:zone.dataset.c, idx };
+  if (same) return;
+  document.querySelectorAll(".drop-hot").forEach(z => z !== zone && z.classList.remove("drop-hot"));
+  zone.classList.add("drop-hot");
+  const from = drag.el.parentElement;
+  flip([from, zone], () => {
+    if (idx < items.length) zone.insertBefore(drag.el, items[idx]); else zone.appendChild(drag.el);
+    zone.classList.remove("is-empty");
+  });
+});
+board.addEventListener("drop", e => { if (drag && drag.target) e.preventDefault(); finishDrag(); });
+board.addEventListener("dragend", finishDrag);
+function finishDrag(){
+  if (!drag) return;
+  const d = drag, tg = drag.target;
+  d.el.classList.remove("drag-src"); d.el.draggable = false;
+  document.querySelectorAll(".drop-hot").forEach(z => z.classList.remove("drop-hot"));
+  document.body.classList.remove("is-dragging");
+  drag = null; deferred = false;
+  if (tg) moveTask(d.cid, d.tid, tg.cid, false, tg.idx);   // dropping always lands in an active list
+  else render();
+}
+
+/* X on a task: slide down, then move to Completed */
+function completeWithSlide(row, cid, tid){
+  if (row.classList.contains("leaving")) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ toggleDone(cid, tid); return; }
+  row.style.maxHeight = row.offsetHeight + "px";
+  void row.offsetHeight;
+  row.classList.add("leaving");
+  setTimeout(() => toggleDone(cid, tid), 280);
+}
+
+function taskRow(c, t){
+  const row = h("div",{class:"row "+(t.status||""), tabindex:"0", "data-t":t.id, "data-c":c.id, "data-nav":""});
+  const chk = h("button",{class:"chk", "data-col":"4", "data-fk":"x:"+t.id, title:"Mark complete (kept until Sunday)", "aria-label":"Mark complete",
+    onpointerdown:e => { if (e.button !== 0) return; e.preventDefault(); completeWithSlide(row, c.id, t.id); },
+    onclick:e => { if (e.detail === 0) completeWithSlide(row, c.id, t.id); }}, "×");
+  const txt = h("input",{class:"t", id:"t-"+t.id, "data-col":"0", "data-fk":"t:"+t.id, type:"text", value:t.text, "aria-label":"Task"});
+  const liveT = () => findTask(c.id, t.id) || t;
+  txt.oninput = () => { liveT().text = txt.value; touch(c.id); };
+  txt.onblur = () => { const lt = liveT(); if (lt.text !== txt.value){ lt.text = txt.value; touch(c.id); } flush(c.id); };
+  txt.onkeydown = e => {
+    if (e.key==="Enter"){ e.preventDefault(); row.focus(); }
+    else if (e.key==="Backspace" && txt.value===""){ e.preventDefault(); removeTask(c.id,t.id); }
+    else if (e.altKey && e.code==="KeyT"){ e.preventDefault(); row.focus(); setStatusOf(c.id,t.id,"today"); }
+    else if (e.altKey && e.code==="KeyS"){ e.preventDefault(); row.focus(); setStatusOf(c.id,t.id,"soon"); }
+  };
+  // due date: a transparent native date input sits on top of the icon/label, so the click opens the picker directly
+  const r = relLabel(t.due);
+  const dueIn = h("input",{class:"due-in", type:"date", id:"due-"+t.id, "data-col":"1", "data-fk":"d:"+t.id, value:t.due||"", title: t.due ? "Due "+fmtDate(t.due)+" (click to change)" : "Add a due date", "aria-label": t.due ? "Due date" : "Add a due date"});
+  const dueBtn = h("span",{class:"due-pick"+(t.due?" has":"")+(r&&r.over?" over":"")}, t.due ? h("span",{class:"due-lbl"}, r.txt) : calIcon(), dueIn);
+  // mouse: pick from the pop-up; keyboard: the field opens for typing mm/dd/yyyy and saves when you leave it
+  dueIn.onfocus = () => { if (Date.now() - lastPointer > 400){ dueBtn.classList.add("kb"); try{ dueIn.showPicker(); }catch(_){} } };
+  dueIn.onchange = () => { if (dueBtn.classList.contains("kb")){ liveT().due = dueIn.value; touch(c.id); } else patchTask(c.id,t.id,{due:dueIn.value}); };
+  dueIn.onblur = () => { if (dueBtn.classList.contains("kb")){ dueBtn.classList.remove("kb"); setTimeout(render, 0); } };
+  const dueWrap = h("div",{class:"due-wrap"}, dueBtn);
+  const tag = (s,label) => h("button",{class:"tag", "data-s":s, "data-col":s==="today"?"2":"3", "data-fk":s+":"+t.id, "aria-pressed": String(t.status===s), title:(t.status===s?"Unmark ":"Mark ")+label, onclick:()=>setStatusOf(c.id,t.id,s)}, label);
+  row.append(grip(), txt, dueWrap, h("div",{class:"tags"}, tag("today","Today"), tag("soon","Soon")), chk);
+  row.onkeydown = e => {
+    if (e.target !== row) return;
+    const k = e.key.toLowerCase();
+    if (e.altKey && (k==="arrowup" || k==="arrowdown")){ e.preventDefault(); nudge(c.id,t.id,k==="arrowup"?-1:1); return; }
+    if (k==="t"){ e.preventDefault(); setStatusOf(c.id,t.id,"today"); }
+    else if (k==="s"){ e.preventDefault(); setStatusOf(c.id,t.id,"soon"); }
+    else if (k==="x"){ e.preventDefault(); completeWithSlide(row,c.id,t.id); }
+    else if (k==="0"){ e.preventDefault(); patchTask(c.id,t.id,{status:""}); }
+    else if (k==="enter"){ e.preventDefault(); txt.focus(); }
+    else if (k==="delete"){ e.preventDefault(); removeTask(c.id,t.id); }
+    else if (k==="arrowdown" || k==="arrowup"){
+      const all=[...board.querySelectorAll(".row,.drow")]; const i=all.indexOf(row);
+      const n=all[i+(k==="arrowdown"?1:-1)]; if(n){ e.preventDefault(); n.focus(); }
+    }
+  };
+  return row;
+}
+
+function setFilter(f){
+  filter = f;
+  document.querySelectorAll(".f").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f===f)));
+  render();
+}
+document.getElementById("add-client").onclick = addClient;
+
+/* ---------- keyboard: ←/→ across a task, ↑/↓ between tasks (and Add Task fields) ---------- */
+let lastPointer = 0;
+document.addEventListener("pointerdown", () => { lastPointer = Date.now(); }, true);
+function focusNav(el){
+  el.focus({preventScroll:false});
+  if (el.tagName === "INPUT" && el.type === "text"){ const L = el.value.length; try{ el.setSelectionRange(L, L); }catch(_){} }
+}
+board.addEventListener("keydown", e => {
+  const el = e.target;
+  if (!el.dataset || el.dataset.col == null || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const rowEl = el.closest("[data-nav]"); if (!rowEl) return;
+  const col = +el.dataset.col, k = e.key;
+  const isText = el.tagName === "INPUT" && el.type === "text";
+  if (k === "ArrowRight" || k === "ArrowLeft"){
+    if (isText){
+      if (el.selectionStart !== el.selectionEnd) return;
+      if (k === "ArrowRight" && el.selectionEnd !== el.value.length) return;
+      if (k === "ArrowLeft" && el.selectionStart !== 0) return;
+    }
+    const next = rowEl.querySelector('[data-col="' + (col + (k === "ArrowRight" ? 1 : -1)) + '"]');
+    if (next){ e.preventDefault(); focusNav(next); }
+    else if (!isText) e.preventDefault();
+  } else if (k === "ArrowDown" || k === "ArrowUp"){
+    e.preventDefault();
+    const all = [...board.querySelectorAll("[data-nav]")];
+    const tgt = all[all.indexOf(rowEl) + (k === "ArrowDown" ? 1 : -1)];
+    if (!tgt) return;
+    let cc = col, f = null;
+    while (cc >= 0 && !(f = tgt.querySelector('[data-col="' + cc + '"]'))) cc--;
+    if (f) focusNav(f);
+  }
+});
+
+/* ---------- copy as a bullet list (active tasks only) ---------- */
+function mdy(iso){ const [y,m,d] = iso.split("-"); return m + "/" + d + "/" + y; }
+function taskLine(t){
+  const bits = [];
+  if (t.due) bits.push("by " + mdy(t.due));
+  if (t.status) bits.push("finish " + t.status);
+  return t.text.trim() + (bits.length ? " (" + bits.join(", ") + ")" : "");
+}
+function buildList(){
+  const groups = visibleProjects().filter(c => !isBlank(c)).map(c => ({ name:c.name.trim(), items:c.tasks.filter(t => !t.done && t.text.trim()).map(taskLine) }));
+  const text = groups.map(g => g.name + "\n\n" + (g.items.length ? g.items.map(i => "* " + i).join("\n") : "* ")).join("\n\n");
+  const esc = x => x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const html = groups.map(g => "<p><b>" + esc(g.name) + "</b></p><ul>" + (g.items.length ? g.items.map(i => "<li>" + esc(i) + "</li>").join("") : "<li></li>") + "</ul>").join("");
+  return { text, html };
+}
+document.getElementById("copy-list").onclick = () => {
+  const { text, html } = buildList();
+  const msg = document.getElementById("copy-msg");
+  const fb = document.getElementById("copy-fallback");
+  const flash = t => { msg.textContent = t; msg.classList.add("show"); clearTimeout(msg._t); msg._t = setTimeout(() => msg.classList.remove("show"), 2000); };
+  const done = () => { fb.hidden = true; flash("Copied to clipboard"); };
+  const fallback = () => { fb.value = text; fb.hidden = false; fb.focus(); fb.select(); flash("Press Cmd+C to copy"); };
+  try{
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+      navigator.clipboard.write([new ClipboardItem({ "text/plain": new Blob([text],{type:"text/plain"}), "text/html": new Blob([html],{type:"text/html"}) })])
+        .then(done, () => navigator.clipboard.writeText(text).then(done, fallback));
+    } else if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }catch(e){ fallback(); }
+};
+
+/* ---------- boot ---------- */
+const local = loadLocal();
+if (local && typeof local === "object"){ clients = local; purgeOld(); }
+render();
+setStatus(local ? "Showing your last saved copy…" : "Connecting…");
+
+(async () => {
+  try{ db = window.claude && window.claude.use ? await window.claude.use("db") : null; }catch(e){ db = null; }
+  if (!db){ setStatus("Saving in this browser only (cloud sync unavailable here)."); return; }
+  if (local) dirty.forEach(cid => { pending.add(cid); timers[cid] = setTimeout(() => { timers[cid] = null; persist(cid); }, 0); });
+  try{
+    db.collection("clients").onSnapshot(
+      snap => { onSnap(snap); if (!pending.size) setStatus("Synced"); },
+      err => setStatus("Sync paused (" + ((err && (err.code||err.message)) || "error") + ")", true));
+  }catch(e){ setStatus("Sync unavailable (" + ((e && (e.code||e.message)) || "error") + "). Saving in this browser.", true); }
+})();
+})();
+</script>
+
+</body></html>

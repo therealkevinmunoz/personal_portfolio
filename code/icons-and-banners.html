@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Icons and banners, code version, by Kevin Muñoz</title>
+<meta name="description" content="The space banner sits behind text that the platform writes. These limits shaped the artwork.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg">
+</head>
+<body class="inner code">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="name" href="index.html">Kevin Muñoz</a><a class="swap on-code" href="../work/icons-and-banners.html" aria-label="Switch to the design version" title="Switch to the design version"><span><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M20.300 13.200c-.8 2-2.600 2.300-4.300 2.300h-1.500c-1.700 0-2.300 1.500-1.500 2.600 1 1.500.3 3.400-1.800 3.400C5.800 21.500 2 17.400 2 12.300 2 7 6.300 3 11.600 3c1.700 0 3.200.4 4.500 1.100"/><path class="dot" d="M6.500 12.500h.01M8.300 8h.01M12.800 6.900h.01"/><path d="M24 2.500l-8 8.200"/><path class="tip" d="M16.200 9.700c-2.600-.2-2.700 2.100-4.400 3 2.200 1.100 5.500.5 5.600-1.900z"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg></span></a></header>
+<main id="main">
+<section class="band case"><div><p>Visual design for Fernway Refreshments</p><h1>Icons and banners</h1><p class="lead">The space banner sits behind text that the platform writes. These limits shaped the artwork.</p></div><dl class="facts"><div><dt>Role</dt><dd>Brief, direction and review</dd></div><div><dt>For</dt><dd>A workplace refreshment company</dd></div><div><dt>Scope</dt><dd>11 icons, 2 banners, 3 styles</dd></div><div><dt>Shown here</dt><dd>Colors changed to protect the client</dd></div></dl></section>
+<section class="band tech"><div class="words"><h2>Tech stack</h2></div><dl><div><dt>Kintone</dt><dd><ul><li>App icons</li><li>Space cover</li></ul></dd></div><div><dt>Sizes</dt><dd><ul><li>256 × 256 icons</li><li>1320 × 64 banners</li><li>Double-size copies</li></ul></dd></div><div><dt>Code</dt><dd><ul><li>None</li></ul></dd></div></dl></section>
+<section class="band stack"><div class="words"><h2>What it’s built from</h2><p>No code at all. Kintone already has a place for app icons and a space banner, so the work was fitting the artwork to them.</p></div><h3>Standard Kintone features <span>2</span></h3><dl class="why"><div><dt>App icon</dt><dd>Each app takes its own picture.</dd></div><div><dt>Space cover</dt><dd>Kintone writes the space name over the picture, in white.</dd></div></dl></section>
+<section class="band "><div class="words"><h2>Technical choices</h2></div><div class="scroll"><table><thead><tr><th scope="col">I chose</th><th scope="col">Instead of</th><th scope="col">Why</th></tr></thead><tbody><tr><td data-l="I chose">Pictures only</td><td data-l="Instead of">Custom CSS on the space</td><td data-l="Why">Nothing to maintain, and an update can’t break it.</td></tr><tr><td data-l="I chose">No words in the banner</td><td data-l="Instead of">The name drawn into the artwork</td><td data-l="Why">Kintone already writes it. If the space is renamed, the picture stays right.</td></tr><tr><td data-l="I chose">Transparent corners on icons</td><td data-l="Instead of">A white square behind each one</td><td data-l="Why">They sit cleanly on any background color.</td></tr></tbody></table></div></section>
+<section class="band rule" id="rule-1"><div class="words"><p class="area">Spaces and messages</p><h2>Leave the left side empty</h2><p>The banner has no words and nothing on the left.</p></div><figure class="src set"><figcaption>Banner rules</figcaption><pre tabindex="0" aria-label="Leave the left side empty: settings"><code><span class="ln">Size         1320 × 64 px, plus a double-size copy for sharp edges</span><span class="ln hit">Left side    Plain. The space name goes here</span><span class="ln hit">Text         None in the artwork</span><span class="ln">Background   Dark enough for white text</span><span class="ln">Icons        256 × 256 px, transparent corners</span></code></pre></figure><dl class="why four"><div><dt>Why</dt><dd>The first set had titles in the artwork, and they ran into the space’s own name. The name is always there, so the banner doesn’t need to say it.</dd></div><div><dt>What the platform allows</dt><dd>The platform writes the name in white. A pale banner would hide it, so the light style uses deep plum and slate.</dd></div></dl></section>
+<a class="band next" href="dock-to-stock.html"><span>Next project</span><strong>Dock to Stock</strong></a>
+</main>
+<footer class="band foot"><p><strong>Kevin Muñoz</strong><br>User experience engineer</p><div class="legal"><button type="button" aria-label="Legal note" aria-describedby="legal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500v17M7.500 20.500h9M4.500 6.500h15M5.500 6.500l-3 7.500h6zM18.500 6.500l-3 7.500h6zM2.500 14a3 3 0 0 0 6 0M15.500 14a3 3 0 0 0 6 0"/></svg></button><p class="tip" role="tooltip" id="legal">Personal portfolio based on real work. Client names changed, data simulated. Not sponsored or endorsed by Kintone, a trademark of Cybozu, Inc. All trademarks belong to their owners.</p></div></footer>
+<script src="../site.js" defer></script>
+</body>
+</html>

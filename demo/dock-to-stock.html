@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Dock to Stock</title>
+<meta name="claude:search" content="A working prototype of a seafood receiving workspace. People open a lot, record an inspection from a sample voice note, see a suggested grade, accept or reject the fish as the buyer, then see stock and payables update. Deep blue and yellow, with a drawing of a yellowtail. Also: fish buying app, dock receiving demo, inventory and accounts payable mockup.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a24);--ink:light-dark(#10222e,#edf4f7);--mute:light-dark(#4c606d,#a9bcc7);--line:light-dark(#c9d5dc,#2b4252);--soft:light-dark(#e9f0f4,#142a38);--sea:#0a3d5c;--sun:#ffc61a;--link:light-dark(#0a5580,#8fd0f2);--warn:light-dark(#9a3b00,#ffb27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1160px;margin:auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,52px);outline:0}h2{font-size:28px}h3{font-size:22px}p{margin:0}
+.top{background:var(--sea);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+nav{display:flex;gap:4px 20px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:var(--sun)}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 40px;align-items:center;padding-block:24px 32px}
+.hero p{margin-top:10px;font-size:18px;color:#d5e6ef}
+.hero svg{width:100%;height:auto;display:block}
+main{padding-block:28px 40px}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:48px;padding:8px 20px;border-radius:6px;border:2px solid var(--link);background:transparent;color:var(--link);cursor:pointer}
+.go{background:var(--sun);border-color:var(--sun);color:#10222e}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px;align-items:start}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px 48px;align-items:start}
+.lot{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--ink);padding:14px 0;font-weight:400}
+.lot b{display:block;font-size:18px}.lot:hover b{color:var(--link)}
+.stage{display:flex;justify-content:space-between;padding-bottom:10px}
+.mute{color:var(--mute)}.warn{color:var(--warn);font-weight:600}
+.note{background:var(--sea);color:#fff;padding:18px;border-radius:6px;font-size:18px;margin:14px 0}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin:14px 0}
+label{font-weight:600;display:block}
+input,select{font:16px Barlow,sans-serif;width:100%;min-height:46px;padding:8px 10px;margin-top:4px;border:1px solid var(--mute);border-radius:6px;background:var(--bg);color:var(--ink)}
+.ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 22px}
+.ph label{height:110px;margin:0;border-radius:6px;background:var(--soft) center/cover;display:grid;place-content:center;text-align:center;cursor:pointer;position:relative}
+.ph input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer;margin:0}
+.ph label:focus-within{outline:3px solid var(--sun)}
+.ph .has span{background:#10222e;color:#fff;padding:2px 8px;border-radius:4px}
+.grade{display:flex;gap:20px;align-items:center;margin-bottom:16px}
+.grade strong{font:700 112px/.8 "Barlow Condensed",sans-serif}.grade strong.rej{font-size:64px}
+ul{margin:10px 0 0;padding-left:20px}li{margin-bottom:6px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+dl{margin:14px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--line)}dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:10px 8px 10px 0;border-top:1px solid var(--line)}th{color:var(--mute);font-weight:500;border:0}.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+#toast{background:var(--sun);color:#10222e;font-weight:600}#toast .in{padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}#toast button{border-color:#10222e;color:#10222e;min-height:44px}
+.kin{margin-top:36px;padding:18px;background:var(--soft);border-radius:6px}
+footer{padding-block:20px 32px;color:var(--mute);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+@media(max-width:600px){table{font-size:14px}}
+</style>
+<header class="top band"><div class="in">
+<nav aria-label="Pages"><a href="#lots">Lots</a><a href="#receive">Receive</a><a href="#buy">Buy</a><a href="#stock">Stock and pay</a></nav>
+<div class="hero" id="hero"></div></div></header>
+<div id="toast" class="band" role="status" hidden></div>
+<main class="band"><div class="in" id="app"></div></main>
+<div class="band"><footer class="in"><span>Prototype with fictional lots and suppliers. The voice note is a sample, and simple rules stand in for the AI agent.</span><button id="reset">Reset demo</button></footer></div>
+<script>
+{
+const $=s=>document.querySelector(s),usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const seed=()=>({sel:'0412',lots:[
+{id:'0412',item:'Yellowtail',by:'Harborline Seafood',po:'PO-1183',lb:40,a:14.5,b:12.75,st:'wait',say:'Thirty-eight and a half pounds. Core temp thirty-six. Flesh is firm, no off smell. One eye looks a little cloudy.',v:{w:38.5,t:36,firm:'Firm',odor:'None',eye:'Slightly cloudy'}},
+{id:'0415',item:'Sea bream',by:'Harborline Seafood',po:'PO-1183',lb:25,a:11,b:9.5,st:'wait',say:'Twenty-five pounds even. Core temp is forty-four. Flesh is soft. No smell, eyes are clear.',v:{w:25,t:44,firm:'Soft',odor:'None',eye:'Clear'}},
+{id:'0416',item:'Salmon',by:'North Cove Fisheries',po:'PO-1186',lb:60,a:10.25,b:9,st:'wait',say:'Sixty pounds. Core temp thirty-four. Firm, clean smell, clear eyes. Nice fish.',v:{w:60,t:34,firm:'Firm',odor:'None',eye:'Clear'}},
+{id:'0413',item:'Halibut',by:'North Cove Fisheries',po:'PO-1186',lb:30,a:18,b:15.5,st:'buy',i:{w:30,t:35,firm:'Firm',odor:'None',eye:'Clear'}},
+{id:'0411',item:'Snapper',by:'Harborline Seafood',po:'PO-1181',lb:20,a:13,b:11,st:'ok',g:'A',i:{w:20,t:35,firm:'Firm',odor:'None',eye:'Clear'}},
+{id:'0410',item:'Mackerel',by:'North Cove Fisheries',po:'PO-1180',lb:45,a:4.8,b:4,st:'ok',g:'A',paid:true,i:{w:45,t:36,firm:'Firm',odor:'None',eye:'Clear'}}]});
+let S=seed(),undo=null,timer;const pics={};
+const lot=()=>S.lots.find(l=>l.id===S.sel),by=s=>S.lots.filter(l=>l.st===s),amt=(l,g)=>Math.round(l.i.w*(g==='A'?l.a:l.b)*100+1e-6)/100;
+function judge(l){const i=l.i,r=[];let g='A';
+ const low=x=>{if(g!=='Reject')g=x};
+ if(i.eye!=='Clear')low('B');r.push(i.eye==='Clear'?'Eyes are clear, as grade A requires.':`Eye is ${i.eye.toLowerCase()}. Grade A requires clear eyes.`);
+ if(i.firm!=='Firm')low('B');r.push(i.firm==='Firm'?'Flesh is firm.':'Flesh is soft. Grade A requires firm flesh.');
+ if(i.odor!=='None')g='Reject';r.push(i.odor==='None'?'No off odor.':'Strong odor fails the buying spec.');
+ if(i.t>40)g='Reject';r.push(i.t>40?`${i.t} °F is over the 40 °F limit.`:`${i.t} °F is within the 40 °F limit.`);
+ const d=Math.round((i.w-l.lb)*10)/10;r.push(d?`Weight is ${Math.abs(d)} lb ${d<0?'under':'over'} the order.`:'Weight matches the order.');
+ return{g,r}}
+const fish=(eye='Clear')=>`<svg viewBox="0 0 640 270" role="img" aria-label="Yellowtail with the eye, gills and flesh marked for inspection">
+<defs><linearGradient id="bk" x2="0" y2="1"><stop stop-color="#5fa3bf"/><stop offset="1" stop-color="#8cc3d6"/></linearGradient><clipPath id="bd"><path d="M42 142C95 78 190 54 300 62C400 68 470 100 540 134C470 176 395 210 290 212C180 214 92 194 42 142Z"/></clipPath></defs>
+<path d="M528 134C560 112 584 78 612 58C598 100 594 118 594 137C596 160 602 186 616 218C584 196 558 166 528 142Z" fill="#ffc61a"/><path d="M528 140C560 160 584 196 616 218C602 186 596 160 594 137Z" fill="#dc9f00"/>
+<path d="M270 66C310 34 340 38 366 48C420 58 470 82 506 112L480 112C420 84 340 70 270 66Z" fill="#e2ab0c"/><path d="M350 206C390 226 430 216 496 160L470 164C430 190 390 202 350 206Z" fill="#ffc61a"/>
+<g clip-path="url(#bd)"><rect width="640" height="270" fill="#e8f1f4"/><path d="M0 0H640V134C480 118 300 104 42 142H0Z" fill="url(#bk)"/><path d="M60 140C240 108 420 116 560 136V146C420 130 240 124 60 150Z" fill="#ffc61a"/><path d="M42 142C130 198 300 206 540 134V270H0Z" fill="#b9ced7"/><path d="M168 60C196 100 196 170 160 214" fill="none" stroke="#3b7088" stroke-width="5"/></g>
+<path d="M198 156C236 150 262 162 276 184C246 186 216 178 198 156Z" fill="#dc9f00"/><path d="M46 146C62 152 74 153 88 150" fill="none" stroke="#3b7088" stroke-width="4" stroke-linecap="round"/>
+<circle cx="104" cy="122" r="15" fill="#fff"/><circle cx="104" cy="122" r="10" fill="${eye==='Clear'?'#10222e':eye==='Cloudy'?'#a3b4bd':'#64798a'}"/><circle cx="108" cy="118" r="3" fill="#fff"/>
+<g stroke="#fff" stroke-width="2"><path d="M104 104V38M187 128V38M400 160V238"/></g><g fill="#fff" font-family="Barlow,sans-serif" font-size="22" font-weight="600" text-anchor="middle"><text x="96" y="28">Eye</text><text x="187" y="28">Gills</text><text x="400" y="262">Flesh</text></g></svg>`;
+const kin=t=>`<p class="kin"><b>In Kintone:</b> ${t}</p>`;
+const pick=(list,v)=>list.length?`<label for="pick">Lot<select id="pick">${list.map(l=>`<option value="${l.id}"${l.id===S.sel?' selected':''}>LOT-${l.id} ${l.item}</option>`).join('')}</select></label>`:'';
+const V={
+lots(){const n=by('wait').length,b=by('buy').length;
+ const c=(t,s,d)=>`<section><div class="stage"><h3>${t}</h3><b>${by(s).length}</b></div>${by(s).map(l=>`<button class="lot" data-open="${l.id}"><b>${l.item}</b><span class="mute">LOT-${l.id}, ${d(l)}</span></button>`).join('')||'<p class="mute">Nothing here</p>'}</section>`;
+ return[`<div><h1 tabindex="-1">Dock to Stock</h1><p>${n} ${n===1?'lot':'lots'} to inspect and ${b} waiting on a buyer.</p></div>${fish()}`,
+ `<div class="cols">${c('To inspect','wait',l=>`${l.lb} lb ordered`)}${c('Buyer decision','buy',l=>{const g=judge(l).g;return g==='Reject'?'agent suggests rejecting':`agent suggests ${g}`})}${c('Accepted','ok',l=>`${l.i.w} lb, grade ${l.g}`)}${c('Rejected','no',l=>'returned to supplier')}</div>`+kin('a space portal, with this board as a custom view of the Receiving Inspections app. Each column is a process status.')]},
+receive(){const w=by('wait');if(!w.length)return['<div><h1 tabindex="-1">Dock is clear</h1><p>Every lot has been inspected.</p></div>'+fish(),'<a href="#buy">Go to buyer decisions</a>'];
+ if(lot().st!=='wait')S.sel=w[0].id;const l=lot(),d=l.d||{},o=(k,x)=>`<label for="${k}">${{firm:'Firmness',odor:'Odor',eye:'Eye'}[k]}<select id="${k}" data-k="${k}"><option value="">Choose</option>${x.map(y=>`<option${d[k]===y?' selected':''}>${y}</option>`).join('')}</select></label>`;
+ return[`<div><h1 tabindex="-1">${l.item}</h1><p>LOT-${l.id} from ${l.by}. Ordered ${l.lb} lb at grade A.</p></div>${fish(d.eye||'Clear')}`,
+ `<div class="two"><section><h2>Say what you see</h2><div class="note">${l.heard?`"${l.say}"`:'Speak the weight, temperature, feel, smell and eyes in one go.'}</div><button id="voice">${l.heard?'Play sample again':'Play sample voice note'}</button>
+ <h2 style="margin-top:28px">Photos</h2><div class="ph">${['Eye','Gills','Flesh'].map(p=>{const u=pics[l.id+p];return`<label class="${u?'has':''}" for="p${p}"${u?` style="background-image:url(${u})"`:''}><span>${p}</span><input type="file" accept="image/*" id="p${p}" data-p="${p}"></label>`}).join('')}</div></section>
+ <section>${pick(w)}<div class="f"><label for="w">Weight, lb<input id="w" data-k="w" type="number" min="0" step="0.1" inputmode="decimal" value="${d.w??''}"></label><label for="t">Core temp, °F<input id="t" data-k="t" type="number" step="1" inputmode="numeric" value="${d.t??''}"></label>${o('firm',['Firm','Soft'])}${o('odor',['None','Strong'])}${o('eye',['Clear','Slightly cloudy','Cloudy'])}</div>
+ <p id="err" class="warn" role="alert"></p><div class="acts"><button class="go" id="send">Send to AI agent</button></div></section></div>`+kin('the crate QR code opens this lot on a phone. AI voice entry fills the fields, and photos go in attachment fields.')]},
+buy(){const w=by('buy');if(!w.length)return['<div><h1 tabindex="-1">No decisions waiting</h1><p>Inspected lots arrive here with a suggested grade.</p></div>'+fish(),'<a href="#receive">Inspect a lot</a>'];
+ if(lot().st!=='buy')S.sel=w[0].id;const l=lot(),{g,r}=judge(l),bt=(k,t)=>`<button data-dec="${k}"${k===g?' class="go"':''}>${t}</button>`;
+ return[`<div><h1 tabindex="-1">${l.item}</h1><p>LOT-${l.id} from ${l.by}, on ${l.po}.</p></div>${fish(l.i.eye)}`,
+ `<div class="two"><section><div class="grade"><strong class="${g==='Reject'?'rej warn':g==='B'?'warn':''}">${g}</strong><div><b>Suggested by the AI agent</b><br><span class="mute">Ordered as grade A</span></div></div><h2>Why</h2><ul>${r.map(x=>`<li>${x}</li>`).join('')}</ul></section>
+ <section>${pick(w)}<dl><div><dt>Weight received</dt><dd>${l.i.w} lb</dd></div><div><dt>Grade A at ${usd(l.a)} / lb</dt><dd>${usd(amt(l,'A'))}</dd></div><div><dt>Grade B at ${usd(l.b)} / lb</dt><dd>${usd(amt(l,'B'))}</dd></div></dl><div class="acts">${bt('A','Accept as A')}${bt('B','Accept as B')}${bt('Reject','Reject lot')}</div></section></div>`+kin('the Process AI Agent handles the review step, reading the photos, the spoken fields and the Buying Specs app. The buyer always makes the call.')]},
+stock(){const k=by('ok'),due=k.filter(l=>!l.paid),sum=due.reduce((a,l)=>a+amt(l,l.g),0),lb=k.reduce((a,l)=>a+l.i.w,0);
+ return[`<div><h1 tabindex="-1">${lb} lb in stock</h1><p>${usd(sum)} waiting to be matched to invoices.</p></div>${fish()}`,
+ `<div class="two"><section><h2>Inventory</h2><div class="scroll"><table><tr><th>Lot</th><th>Item</th><th>Grade</th><th class="n">lb</th></tr>${k.map(l=>`<tr><td>${l.id}</td><td>${l.item}</td><td>${l.g}</td><td class="n">${l.i.w}</td></tr>`).join('')}</table></div></section>
+ <section><h2>Payables</h2><div class="scroll"><table><tr><th>Lot</th><th class="n">Amount</th><th class="n">Invoice</th></tr>${k.map(l=>`<tr><td>${l.id} ${l.item}</td><td class="n">${usd(amt(l,l.g))}</td><td class="n">${l.paid?'Matched':`<button data-pay="${l.id}" aria-label="Match invoice for lot ${l.id}">Match</button>`}</td></tr>`).join('')}</table></div></section></div>`+kin('the Data Transfer plug-in creates both records when the buyer accepts. Rejected lots create neither.')]}};
+const view=()=>V[location.hash.slice(1)]?location.hash.slice(1):'lots';
+function draw(focus){const v=view(),[h,b]=V[v]();$('#hero').innerHTML=h;$('#app').innerHTML=b;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(focus){scrollTo(0,0);$('h1').focus({preventScroll:true})}}
+function go(v){if(view()===v)draw(1);else location.hash=v}
+function toast(t,u){undo=u||null;const e=$('#toast');e.hidden=!t;e.innerHTML=t?`<div class="in"><span>${t}</span>${u?'<button id="undo">Undo</button>':''}</div>`:''}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=lot();
+ if(b.dataset.open){S.sel=b.dataset.open;const s=lot().st;go(s==='wait'?'receive':s==='buy'?'buy':s==='ok'?'stock':'lots')}
+ else if(b.id==='voice'){l.heard=true;l.d={...l.v};draw()}
+ else if(b.id==='send'){const d=l.d||{};if(!(d.w>0)||!Number.isFinite(d.t)||!d.firm||!d.odor||!d.eye){$('#err').textContent='Fill in every field first, or play the sample voice note.';return}
+  b.disabled=true;b.textContent='AI agent is reviewing';timer=setTimeout(()=>{l.i={...d};l.st='buy';S.sel=l.id;toast('');go('buy')},1200)}
+ else if(b.dataset.dec){const back=JSON.stringify(S),k=b.dataset.dec;if(k==='Reject'){l.st='no';toast(`LOT-${l.id} rejected. No stock or payable was created.`,back);go('lots')}else{l.st='ok';l.g=k;toast(`LOT-${l.id} accepted. ${l.i.w} lb added to stock and a payable created for ${usd(amt(l,k))}.`,back);go('stock')}}
+ else if(b.dataset.pay){S.lots.find(x=>x.id===b.dataset.pay).paid=true;toast('');draw()}
+ else if(b.id==='undo'){S=JSON.parse(undo);toast('');go('buy')}
+ else if(b.id==='reset'){clearTimeout(timer);S=seed();for(const k in pics)delete pics[k];toast('');go('lots')}});
+document.addEventListener('change',e=>{const t=e.target,l=lot();
+ if(t.id==='pick'){clearTimeout(timer);S.sel=t.value;draw();$('#pick').focus()}
+ else if(t.dataset.k){const n=t.type==='number';(l.d??={})[t.dataset.k]=n?(t.value===''?undefined:+t.value):t.value;if(t.id==='eye')$('#hero svg').outerHTML=fish(t.value||'Clear')}
+ else if(t.dataset.p&&t.files[0]){pics[l.id+t.dataset.p]=URL.createObjectURL(t.files[0]);draw()}});
+addEventListener('hashchange',()=>{clearTimeout(timer);draw(1)});
+const start=d=>{if(d?.lots)S=d;draw()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+
+</body></html>
