@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Signature Capture, live test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#f5f5f5;color:#333;font:14px/1.5 "Helvetica Neue",Arial,sans-serif}
+.pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:4px 28px;max-width:1068px}
+.end{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:6px}
+.save{min-height:44px;padding:0 24px;border:0;border-radius:4px;background:#1f3a5f;color:#fff;font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+.end p{margin:0;max-width:60ch}.save:focus-visible{outline:3px solid #ffc61a;outline-offset:2px}
+</style></head><body>
+<div class="pads"><div id="a"></div><div id="b"></div></div>
+<div class="end"><button class="save" type="button">Save the record</button><p role="status" id="say">Sample record. Sign with a finger, pen or mouse, then save. Nothing leaves this page.</p></div>
+<script>
+// The real plug-in code runs here. This page stands in for Kintone and keeps the record in memory only.
+(() => {
+  const v = ["1.1", "1.4", "1.5"].find((x) => x === new URLSearchParams(location.search).get("v")) || "1.5", id = v.replace(".", "");
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), files = {}, on = {}, say = document.getElementById("say");
+  const rec = { A: { value: [] }, B: { value: [] }, AN: { value: "Service engineer" }, BN: { value: "Customer" }, D: { value: today } };
+  const pads = [{ spaceId: "a", attachmentField: "A", label: "Engineer signature", nameField: "AN", dateField: "D" }, { spaceId: "b", attachmentField: "B", label: "Customer signature", nameField: "BN", dateField: "D" }];
+  const net = window.fetch.bind(window);
+  window.fetch = async (url, o = {}) => {
+    if (!String(url).startsWith("demo:")) return net(url, o);
+    if (o.method === "POST") { const k = "f" + Object.keys(files).length; files[k] = o.body.get("file"); return new Response(JSON.stringify({ fileKey: k }), { headers: { "Content-Type": "application/json" } }); }
+    return new Response(files[new URLSearchParams(String(url).split("?")[1]).get("fileKey")]);
+  };
+  const api = async (url, method, body) => {
+    if (method === "PUT") for (const [k, f] of Object.entries(body.record)) rec[k] = { value: f.value.map((x) => ({ ...x, name: "signature.png", contentType: "image/png" })) };
+    return { record: structuredClone(rec) };
+  };
+  api.url = (u) => "demo:" + u;
+  window.kintone = {
+    $PLUGIN_ID: "demo", api, getRequestToken: () => "", getLoginUser: () => ({ language: "en" }),
+    events: { on: (e, f) => [].concat(e).forEach((x) => { on[x] = f; }) },
+    plugin: { app: { getConfig: () => ({ penColor: "#1f3864", penWidth: "2.5", pads: JSON.stringify(pads) }) } },
+    app: { getId: () => id, record: { getId: () => 1, getSpaceElement: (x) => document.getElementById(x), setFieldShown() {} } },
+  };
+  const show = () => { for (const x of ["a", "b"]) { const old = document.getElementById(x), e = document.createElement("div"); e.id = x; old.replaceWith(e); } on["app.record.edit.show"]({ record: structuredClone(rec) }); };
+  document.querySelector(".save").addEventListener("click", async () => {
+    await on["app.record.edit.submit.success"]({ record: structuredClone(rec) }); show();
+    const n = rec.A.value.length + rec.B.value.length;
+    say.textContent = n ? `Saved with ${n} signature${n > 1 ? "s" : ""}. ${v === "1.5" ? "The pad shows it, with a name and date." : "It’s in the record’s file field, but the pad opens blank again."}` : "Saved, with no signature yet. Sign, choose “Save signature”, then save the record.";
+  });
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = `signature/${v}/signature.css`; css.onload = async () => { for (const f of ["signature-core", "desktop"]) await new Promise((ok) => { const s = document.createElement("script"); s.src = `signature/${v}/${f}.js`; s.onload = ok; document.head.append(s); }); show(); }; document.head.append(css);
+})();
+</script></body></html>

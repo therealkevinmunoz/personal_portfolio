@@ -1,0 +1,26 @@
+/* Signing pad on the record edit screen. */
+.sigpoc-wrap { width: 100%; min-width: min(300px, calc(100vw - 32px)); max-width: min(520px, calc(100vw - 32px)); margin: 8px 0 16px; box-sizing: border-box; color: #333; font-size: 14px; line-height: 1.5; }
+.sigpoc-wrap * { box-sizing: border-box; }
+.sigpoc-label { margin-bottom: 6px; }
+.sigpoc-panel { border: 1px solid #d4d7d7; background: #fff; }
+.sigpoc-wrap.is-signed .sigpoc-panel { background: #eee; }
+.sigpoc-area { position: relative; height: 170px; }
+.sigpoc-area::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 38px; border-top: 1px solid #b9bcbe; pointer-events: none; }
+.sigpoc-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; /* signing must not scroll the page */ cursor: crosshair; }
+.sigpoc-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.sigpoc-image[hidden] { display: none; }
+.is-signed .sigpoc-canvas { visibility: hidden; }
+.sigpoc-caption { position: relative; margin-top: -32px; min-height: 32px; padding: 2px 16px 9px; color: #6b7075; font-size: 13px; overflow-wrap: anywhere; pointer-events: none; }
+.sigpoc-caption.is-error { color: #a8281e; }
+.sigpoc-actions { display: flex; border-top: 1px solid #e3e7e8; background: #f7f9fa; }
+.sigpoc-btn { display: flex; align-items: center; gap: 9px; min-height: 42px; margin: 0; padding: 0 14px; border: 0; border-radius: 0; background: none; color: #4b4f53; font: inherit; cursor: pointer; }
+.sigpoc-btn svg { flex: none; width: 16px; height: 16px; }
+.sigpoc-main { flex: 1; color: #2f6fb3; }
+.sigpoc-side { flex: none; border-left: 1px solid #e3e7e8; }
+.sigpoc-side[data-tone="danger"] { color: #a8281e; }
+.sigpoc-btn:hover { background: #eef3f7; }
+.sigpoc-side[data-tone="danger"]:hover { background: #fdecea; }
+.sigpoc-btn:active { background: #e1e9f0; }
+.sigpoc-btn:focus-visible { outline: 2px solid #2f6fb3; outline-offset: -2px; }
+.sigpoc-btn:disabled { opacity: 0.5; cursor: default; }
+@media (pointer: coarse) { .sigpoc-btn { min-height: 48px; } }

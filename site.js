@@ -8,15 +8,16 @@
       b.addEventListener("keydown", (e) => { const n = i + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0); if (n !== i && btns[n]) { btns[n].focus(); show(n); } });
     });
   });
-  // Carousel: swipe, drag, trackpad or arrow keys. Copies of the end boxes sit past each edge so it loops.
+  // Carousel: swipe, drag, trackpad or arrow keys. A full set of copies sits on each side, and the row slips back
+  // to the real cards whenever it rests or nears an edge, so it never runs out in either direction.
   const row = $("boxes");
   if (row) {
     const real = [...row.children], count = real.length, still = matchMedia("(prefers-reduced-motion: reduce)");
     const copy = (b) => { const c = b.cloneNode(true); c.inert = true; c.setAttribute("aria-hidden", "true"); return c; };
-    row.prepend(...real.slice(-2).map(copy)); row.append(...real.slice(0, 2).map(copy));
+    row.prepend(...real.map(copy)); row.append(...real.map(copy));
     const all = [...row.children], left = (i) => all[i].offsetLeft - (row.clientWidth - all[i].offsetWidth) / 2;
-    const wrap = (i) => ((i - 2 + count) % count) + 2;
-    let cur = 2, wait, drag = null, moved = false, goal = false, tries = 0;
+    const wrap = (i) => (i % count) + count, round = () => all[count].offsetLeft - all[0].offsetLeft;
+    let cur = count, wait, drag = null, moved = false, goal = false, tries = 0;
     // The front card is flat and sharp. The ones beside it slide apart, then tuck in behind, smaller and blurred.
     const paint = () => {
       const v = row.clientWidth, w = all[0].offsetWidth, step = all[1].offsetLeft - all[0].offsetLeft, tuck = Math.min(v * 0.485, w * 0.64) - w * 0.43, swing = w * 0.48 - tuck / 2;
@@ -32,12 +33,15 @@
       });
     };
     let due = 0; const ask = () => { due ||= requestAnimationFrame(() => { due = 0; paint(); }); };
-    const show = () => { const k = wrap(cur) - 2; $("spot").textContent = `${k + 1} of ${count}`; try { sessionStorage.setItem("box", k); } catch {} };
+    const tell = (i) => { const s = `${wrap(i) - count + 1} of ${count}`; if ($("spot").textContent !== s) $("spot").textContent = s; };
+    const show = () => { const k = wrap(cur) - count; tell(cur); try { sessionStorage.setItem("box", k); } catch {} };
     const jump = (i) => { row.style.scrollSnapType = "none"; row.scrollTo({ left: left(i), behavior: "instant" }); cur = i; row.style.scrollSnapType = ""; paint(); };
     const near = () => all.reduce((m, b, i) => (Math.abs(left(i) - row.scrollLeft) < Math.abs(left(m) - row.scrollLeft) ? i : m), 0);
     const settle = () => { if (drag) return; if (goal && Math.abs(left(cur) - row.scrollLeft) >= 3) { if (tries++ < 12) { clearTimeout(wait); wait = setTimeout(settle, 140); return; } jump(cur); } goal = false; const i = near(); cur = i; if (Math.abs(left(i) - row.scrollLeft) < 3) { row.style.scrollSnapType = ""; if (wrap(i) !== i) jump(wrap(i)); } show(); };
     const go = (d) => { if (wrap(cur) !== cur) { const off = row.scrollLeft - left(cur), i = wrap(cur); jump(i); row.style.scrollSnapType = "none"; row.scrollTo({ left: left(i) + off, behavior: "instant" }); } cur += d; goal = true; tries = 0; row.style.scrollSnapType = "none"; row.scrollTo({ left: left(cur), behavior: still.matches ? "instant" : "smooth" }); show(); clearTimeout(wait); wait = setTimeout(settle, 160); };
-    row.addEventListener("scroll", () => { ask(); clearTimeout(wait); wait = setTimeout(settle, 140); });
+    // Still moving near an edge: slip back one full set. The cards look the same there, so nothing seems to change.
+    const slip = () => { const x = row.scrollLeft, d = x < left(2) ? 1 : x > left(all.length - 3) ? -1 : 0; if (!d || goal) return; const s = row.style.scrollSnapType; row.style.scrollSnapType = "none"; row.scrollTo({ left: x + d * round(), behavior: "instant" }); row.style.scrollSnapType = s; if (drag) drag.from += d * round(); cur = near(); };
+    row.addEventListener("scroll", () => { slip(); ask(); tell(goal ? cur : near()); clearTimeout(wait); wait = setTimeout(settle, 140); });
     row.addEventListener("keydown", (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); go(d); } });
     row.addEventListener("wheel", () => { if (goal) { goal = false; row.style.scrollSnapType = ""; } }, { passive: true });
     row.addEventListener("pointerdown", (e) => { moved = false; if (goal) { goal = false; row.style.scrollSnapType = ""; } if (e.pointerType === "mouse" && !e.button) { settle(); drag = { x: e.clientX, from: row.scrollLeft }; } });
@@ -54,7 +58,27 @@
     };
     addEventListener("resize", () => { fit(); jump(wrap(cur)); }); fit();
     let was = 0; try { was = +sessionStorage.getItem("box") || 0; } catch {}
-    jump(2 + (was < count ? was : 0)); show();
+    jump(count + (was < count ? was : 0)); show();
+  }
+  // Tabs: one button shows one panel. A live demo inside a panel loads the first time it's shown.
+  document.querySelectorAll("[data-tabs]").forEach((box) => {
+    const btns = [...box.querySelectorAll(":scope > .rail button")], panels = [...box.querySelectorAll(":scope > .panel")];
+    const show = (i) => { btns.forEach((b, k) => b.setAttribute("aria-pressed", k === i)); panels.forEach((p, k) => { p.hidden = k !== i; }); const f = panels[i].querySelector("iframe[data-src]"); if (f) { f.src = f.dataset.src; f.removeAttribute("data-src"); } };
+    btns.forEach((b, i) => { b.addEventListener("click", () => show(i)); b.addEventListener("keydown", (e) => { const n = i + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0); if (n !== i && btns[n]) { btns[n].focus(); show(n); } }); });
+  });
+  // Any picture in a set opens larger, and the arrows go through the rest of the set.
+  const zooms = [...document.querySelectorAll(".zoom")];
+  if (zooms.length) {
+    const box = document.createElement("dialog"); box.className = "large"; box.setAttribute("aria-label", "Larger picture");
+    box.innerHTML = '<button type="button" class="x" aria-label="Close">\u00d7</button><p><button type="button" aria-label="Previous picture">\u2039</button><span aria-live="polite"></span><button type="button" aria-label="Next picture">\u203a</button></p>';
+    document.body.append(box);
+    const [shut, back, on] = box.querySelectorAll("button"), pic = new Image(), say = box.querySelector("span"); let set = [], at = 0;
+    const show = (i) => { if (!pic.parentNode) shut.after(pic); at = (i + set.length) % set.length; const s = set[at].querySelector("img"); pic.width = s.naturalWidth || s.width; pic.height = s.naturalHeight || s.height; pic.src = s.currentSrc || s.src; pic.alt = s.alt; say.textContent = `${s.alt}${set.length > 1 ? ` (${at + 1} of ${set.length})` : ""}`; back.hidden = on.hidden = set.length < 2; };
+    zooms.forEach((z) => z.addEventListener("click", () => { set = [...z.closest(".steps,.shots,.board").querySelectorAll(".zoom")]; show(set.indexOf(z)); box.showModal(); }));
+    shut.addEventListener("click", () => box.close()); back.addEventListener("click", () => show(at - 1)); on.addEventListener("click", () => show(at + 1));
+    box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
+    box.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") show(at - 1); if (e.key === "ArrowRight") show(at + 1); });
+    box.addEventListener("close", () => set[at]?.focus({ preventScroll: true }));
   }
   const n = (x) => x.toLocaleString("en-US");
   if ($("mi")) {
@@ -82,7 +106,7 @@
     const grip = make("div", "grip"), LOW = 280, USUAL = 360; let size = USUAL;
     const resize = (w) => { const half = Math.floor(document.documentElement.clientWidth / 2); size = w; const now = Math.round(Math.max(LOW, Math.min(w, half))); document.body.style.setProperty("--side", now + "px"); grip.setAttribute("aria-valuemin", LOW); grip.setAttribute("aria-valuemax", half); grip.setAttribute("aria-valuenow", now); return now; };
     const keep = (w) => { size = resize(w); dispatchEvent(new Event("resize")); try { localStorage.setItem("history-width", size); } catch {} };
-    grip.tabIndex = 0; grip.setAttribute("role", "separator"); grip.setAttribute("aria-orientation", "vertical"); grip.setAttribute("aria-label", "Resize history"); grip.title = "Drag to resize";
+    grip.tabIndex = 0; grip.setAttribute("role", "separator"); grip.setAttribute("aria-orientation", "vertical"); grip.setAttribute("aria-label", "Resize history"); grip.title = "Drag to resize"; grip.dataset.cursor = "off";
     grip.addEventListener("pointerdown", (e) => { e.preventDefault(); grip.setPointerCapture(e.pointerId); document.body.classList.add("sizing"); });
     grip.addEventListener("pointermove", (e) => { if (grip.hasPointerCapture(e.pointerId)) keep(document.documentElement.clientWidth - e.clientX); });
     grip.addEventListener("lostpointercapture", () => document.body.classList.remove("sizing"));
