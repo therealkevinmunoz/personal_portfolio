@@ -1,13 +1,14 @@
 /* Reading highlight: marks the piece of text being read, such as a heading with its paragraph,
    and moves to the next one as the page scrolls. Pictures and their captions are skipped.
-   Project pages only, and only while the highlighter button in the header is on. Nothing is added to the text itself: the browser paints the mark behind it. */
+   Project pages only, and only while the spotlight button in the header is on. The headphones are on every page. Nothing is added to the text itself: the browser paints the mark behind it.
+   The headphones tell the page's story aloud, marking each word or picture as it goes. */
 (() => {
   const btn = document.getElementById('read');
-  if (!btn || !window.Highlight || !CSS.highlights) return; // older browsers simply show plain text
-  btn.hidden = false;
+  if (!window.Highlight || !CSS.highlights) return; // older browsers simply show plain text
+  if (btn) btn.hidden = false;
   let on = false;
 
-  const TEXT = 'h1,h2,h3,p,dt,dd,li,th,td', SKIP = 'pre,figure,.player,.embed,[hidden],.sr';
+  const TEXT = 'h1,h2,h3,p,dt,dd,li,th,td', SKIP = '.pager,pre,figure,.player,.embed,[hidden],.sr';
   // Text inside one of these is read, and marked, together.
   const SET = '.words,.case > div,dl > div,.steps li > div,.compare > div,tr,li,.walk';
   const main = document.querySelector('main'), root = document.documentElement;
@@ -46,7 +47,7 @@
     return scrollY + Math.min(h * .4, scrollY) + Math.max(0, h * .6 - left);
   };
 
-  let place = null, raf = 0, shown = -1;
+  let place = null, raf = 0, shown = -1, voice = null;
   const paint = () => {
     let i = blocks.findIndex(b => place < b.to);
     if (i < 0) i = blocks.length - 1;
@@ -66,11 +67,165 @@
     paint();
     if (place !== to) raf = requestAnimationFrame(step);
   };
-  const go = () => { if (on && !raf) raf = requestAnimationFrame(step); };
+  const go = () => { if (on && !voice && !raf) raf = requestAnimationFrame(step); };
 
   addEventListener('scroll', go, { passive: true });
   // Pictures, fonts and the clickable rounds change where the text is.
-  new ResizeObserver(() => { if (!on) return; measure(); shown = -1; go(); }).observe(main);
+  new ResizeObserver(() => { if (!on || voice) return; measure(); shown = -1; go(); }).observe(main);
+
+  // The story, told with the browser's own voice: the opening, then only the parts with something to look at.
+  // Each word is marked as it's said, and the picture, demo or code it describes gets a frame.
+  const listen = document.getElementById('listen'), speech = window.speechSynthesis;
+  const word = new Highlight(); word.priority = 1; CSS.highlights.set('word', word);
+  const seen = (e) => e && e.getClientRects().length > 0;
+  const LOOK = 'figure,.steps img,.embed iframe,[data-walk]';
+
+  // One step of the story: the text to say, what to look at, and anything to press first.
+  const story = () => {
+    const boxes = document.getElementById('boxes');
+    if (boxes) { // The home page: who I am, each card in turn, then how I work
+      const cards = [...boxes.querySelectorAll('.box:not([inert])')], art = (b) => b.querySelector('.art img');
+      return [{ el: document.querySelector('.top .name'), look: art(cards[0]), card: 0 },
+        ...cards.flatMap((b, card) => [...b.querySelectorAll('h2,.kind')].map(el => ({ el, look: art(b), card }))),
+        ...[...main.querySelectorAll('section:not(.hero) :is(h2,p)')].filter(el => seen(el) && !el.closest('.removed')).map(el => ({ el }))];
+    }
+    const steps = [], cover = main.querySelector('.cover img'), add = (el, look, press) => { if (el && (press || seen(el))) steps.push({ el, look, press }); };
+    const parts = [...main.querySelectorAll('section')].filter(seen);
+    let begun = false; // once the pictures start, parts without one are left out
+    for (const s of parts) {
+      const words = [...s.querySelectorAll(':scope > .words > :is(h2,p):not(.area)')];
+      if (s.matches('.case')) { add(s.querySelector('h1'), cover); add(s.querySelector('.lead'), cover); continue; }
+      const looks = [...s.querySelectorAll(LOOK)].filter(e => seen(e) && !e.closest('.uses'));
+      if (!looks.length) { if (!begun && s.children.length === 1) words.forEach(w => add(w, cover)); continue; }
+      begun = true;
+      const code = s.querySelector(':scope > figure.src'), demo = s.querySelector('.embed iframe');
+      const first = looks[0].matches('[data-walk]') ? looks[0].querySelector('figure') : looks[0];
+      words.forEach(w => add(w, code || demo || first.querySelector(':scope:not(.src) img') || first));
+      if (code) { s.querySelectorAll(':scope > dl :is(dt,dd)').forEach(d => add(d, code)); continue; }
+      for (const e of s.querySelectorAll('.player,.steps li,figure,[data-walk],.panel p')) {
+        if (e.matches('.player')) {
+          const cap = e.querySelector('.caption'), figs = e.querySelectorAll('figure');
+          e.querySelectorAll('.rail button').forEach((b, i) => { add(b, figs[i], b); add(cap, figs[i], b); });
+        } else if (e.matches('[data-walk]')) {
+          const pre = e.querySelector('figure');
+          e.querySelectorAll(':scope > :is(h3,p)').forEach(x => add(x, pre));
+          e.querySelectorAll('ol button').forEach(b => { add(b, pre, b); b.parentElement.querySelectorAll('p').forEach(x => add(x, pre, b)); });
+        } else if (e.closest('.player,[data-walk]')) continue;
+        else if (e.matches('.steps li')) { const img = e.querySelector('img'); if (img) e.querySelectorAll('h3,p').forEach(x => add(x, img)); }
+        else if (e.matches('figure')) { if (!e.closest('.steps')) add(e.querySelector('figcaption') || e, e.querySelector('img') || e); }
+        else if (!e.closest('.steps,figure')) add(e, e.closest('.panel').querySelector('iframe'));
+      }
+    }
+    // A page with no pictures to describe is simply read.
+    if (!begun) { measure(); const me = main.querySelector('.vcard img'); return blocks.flatMap(b => b.els).map(el => ({ el, look: seen(me) ? me : null })); }
+    return steps;
+  };
+
+  // The words of an element, with a way back from a position in the text to its place on the page.
+  const textOf = (el) => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), at = []; let s = '';
+    for (let n; (n = w.nextNode());) {
+      if (n.parentElement.closest('.sr,svg,[hidden],del,.removed')) continue;
+      if (/[\p{L}\p{N}]$/u.test(s) && /^[\p{L}\p{N}]/u.test(n.data)) s += ' ';
+      at.push([s.length, n]); s += n.data;
+    }
+    const spot = (i) => { let k = at.length - 1; while (k > 0 && at[k][0] > i) k--; return [at[k][1], Math.min(Math.max(i - at[k][0], 0), at[k][1].length)]; };
+    const range = (a, z) => { const r = document.createRange(), [n, i] = spot(a), [m, j] = spot(z - 1); r.setStart(n, i); r.setEnd(m, Math.min(j + 1, m.length)); return r; };
+    if (!s.trim()) return { s: el.querySelector('img')?.alt || '' }; // a picture without a caption: its description
+    return { s, range };
+  };
+
+  let framed = null;
+  const frame = (e) => { if (framed === e) return; framed?.classList.remove('told'); framed = e || null; framed?.classList.add('told'); };
+  // There is always something to look at. When the picture can't share the screen with the words, a small copy stays in the corner.
+  const dock = document.createElement('div'); dock.id = 'aid'; dock.hidden = true; dock.setAttribute('aria-hidden', 'true'); document.body.append(dock);
+  let docked = false;
+  const keep = (look = null) => {
+    if (docked === look) return;
+    if (!look && seen(main.querySelector('[data-locked]'))) return undock(); // nothing to show yet
+    docked = look; dock.replaceChildren(); dock.hidden = false;
+    const code = look?.querySelector('pre');
+    if (code) {
+      const c = code.cloneNode(true); c.removeAttribute('tabindex'); dock.append(c);
+      const hit = c.querySelector('.hit'); if (hit) c.scrollTop = hit.offsetTop - c.offsetTop - 12;
+    } else {
+      const i = new Image(); i.alt = ''; i.src = look?.matches('img') ? look.currentSrc || look.src : listen.dataset.aid; dock.append(i);
+    }
+  };
+  const undock = () => { docked = false; dock.hidden = true; dock.replaceChildren(); };
+  const bring = (el, look) => {
+    const how = calm.matches ? 'instant' : 'smooth';
+    for (const x of look ? [look, el] : [el]) for (let p = x.parentElement; p && p !== main && p.id !== 'boxes'; p = p.parentElement) { // rows that swipe sideways on a phone
+      if (p.scrollWidth > p.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(p).overflowX)) { const a = x.getBoundingClientRect(), b = p.getBoundingClientRect(); p.scrollTo({ left: p.scrollLeft + (a.left + a.right - b.left - b.right) / 2, behavior: how }); break; }
+    }
+    const h = document.body.classList.contains('tc') && innerWidth <= 900 ? innerHeight * .45 - 84 : innerHeight - (innerWidth < 1200 ? 100 : 0), // History covers the lower part of a phone
+      t = el.getBoundingClientRect(), v = look ? look.getBoundingClientRect() : t;
+    const top = Math.min(t.top, v.top), bottom = Math.max(t.bottom, v.bottom);
+    let by = 0;
+    if (bottom - top <= h * .88) { if (top < h * .04 || bottom > h * .96) by = (top + bottom - h) / 2; } // both fit
+    else by = v.top < t.top ? t.bottom - h * .9 : t.top - h * .1; // too tall: keep the text, and as much of the picture as fits
+    by = Math.max(-scrollY, Math.min(by, root.scrollHeight - innerHeight - scrollY));
+    // How much of the picture will be in view once the page has moved.
+    const part = look ? Math.min(v.bottom - by, h) - Math.max(v.top - by, 0) : 0;
+    if (part >= v.height * .6 || part >= h * .4) undock();
+    else {
+      keep(look);
+      if (t.top - by > h * .5 || t.bottom - by > h * .6 || t.top - by < h * .05) by = t.top - h * .1; // leave the lower part to the copy
+    }
+    // At the end of a page the words can't move up, so the copy goes to the top instead.
+    by = Math.max(-scrollY, Math.min(by, root.scrollHeight - innerHeight - scrollY));
+    dock.classList.toggle('up', t.bottom - by - (innerHeight * .62) > Math.max(0, innerHeight * .38 - (t.top - by)));
+    if (Math.abs(by) > 2) scrollTo({ top: scrollY + by, behavior: how });
+  };
+
+  const label = (s) => { listen.setAttribute('aria-pressed', !!voice); listen.setAttribute('aria-label', s); listen.title = s; };
+  const quiet = () => {
+    if (!voice) return;
+    clearTimeout(voice.wait); voice = null; speech.cancel(); label('Listen to the story');
+    word.clear(); frame(null); undock(); measure();
+    place = null; shown = -1; go();
+  };
+  // Long text is spoken a sentence at a time, because some browsers stop partway through a long one.
+  const tell = (steps, i, mine) => {
+    if (voice !== mine) return;
+    if (i >= steps.length) return quiet();
+    const { el, look, press, card } = steps[i];
+    if (card >= 0) document.getElementById('boxes').dispatchEvent(new CustomEvent('front', { detail: card }));
+    if (press && press.getAttribute('aria-pressed') !== 'true') press.click();
+    word.clear(); frame(look); bring(el, look);
+    const { s, range } = textOf(el), lines = [...s.matchAll(/\S[^]*?(?:[.!?]["”’)]*(?=\s|$)|$)/g)].filter(m => /[\p{L}\p{N}]/u.test(m[0]));
+    const next = () => {
+      if (voice !== mine) return;
+      clearTimeout(mine.wait); word.clear();
+      const m = lines.shift();
+      if (!m) return tell(steps, i + 1, mine);
+      const u = mine.now = new SpeechSynthesisUtterance(m[0]), show = (a, z) => { if (voice === mine && range) { word.clear(); word.add(range(a, z)); } };
+      u.lang = root.lang || 'en';
+      // Some voices don't report each word. Then the whole sentence is marked.
+      mine.wait = setTimeout(show, 700, m.index, m.index + m[0].length);
+      u.onboundary = (e) => {
+        if (e.name && e.name !== 'word') return;
+        const w = /^\s*(\S+)/.exec(m[0].slice(e.charIndex)); if (!w) return;
+        clearTimeout(mine.wait);
+        const z = m.index + e.charIndex + w[0].length; show(z - w[1].length, z);
+      };
+      u.onend = next;
+      u.onerror = () => { if (voice === mine) quiet(); };
+      speech.speak(u);
+    };
+    next();
+  };
+  if (listen && speech) {
+    listen.hidden = false; document.body.classList.add('can-listen');
+    listen.addEventListener('click', () => {
+      if (voice) return quiet();
+      cancelAnimationFrame(raf); raf = 0; now.clear();
+      const steps = story(), from = scrollY < 40 ? 0 : steps.findIndex(s => seen(s.el) && s.el.getBoundingClientRect().bottom > innerHeight * .12); // start with what's on screen
+      speech.cancel(); voice = {}; label('Stop the story');
+      tell(steps, Math.max(from, 0), voice);
+    });
+    addEventListener('pagehide', quiet);
+  }
 
   // Off until someone asks for it. The choice lasts for this visit, so it carries over to the next project.
   const set = (to) => {
@@ -79,6 +234,7 @@
     if (on) { measure(); shown = -1; place = null; go(); } else { cancelAnimationFrame(raf); raf = 0; now.clear(); }
     try { sessionStorage.setItem('reading', on ? '1' : ''); } catch {}
   };
+  if (!btn) return;
   btn.addEventListener('click', () => set(!on));
   try { if (sessionStorage.getItem('reading')) set(true); } catch {}
 })();

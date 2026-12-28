@@ -1,5 +1,26 @@
 {
   const $ = (id) => document.getElementById(id);
+  // The hidden page: note each project opened in this browser session. Once all have been, the next link on the
+  // last project leads to my contact card.
+  const list = document.querySelector("[data-all]");
+  if (list) {
+    const KEY = "projects-opened", every = list.dataset.all.split(" "), here = location.pathname.split("/").pop().replace(/\.html$/, "");
+    const read = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || []; } catch { return []; } }, full = () => { const l = read(); return every.every((s) => l.includes(s)); };
+    if (every.includes(here) && !read().includes(here)) try { sessionStorage.setItem(KEY, JSON.stringify([...read(), here])); } catch {}
+    const open = full();
+    if (open) {
+      const shut = document.querySelector("[data-locked]"); if (shut) { shut.hidden = true; document.querySelector("[data-open]").hidden = false; }
+      const n = document.querySelector(".pager[data-all] p"); if (n) n.textContent = n.textContent.replace(/\d+$/, every.length + 1);
+      const side = here === every[every.length - 1] ? "next" : "";
+      if (side) document.querySelectorAll(`.pager[data-all] a[rel=${side}], .ends a[rel=${side}]`).forEach((a) => {
+        a.href = "meet-the-engineer.html"; const name = list.dataset.title;
+        if (a.closest(".pager")) { a.querySelector("span").textContent = name; a.setAttribute("aria-label", `Next page: ${name}`); }
+        else { a.querySelector("strong").textContent = name; a.querySelector("span").textContent = "Next page"; a.style.setProperty("--tint", "#1f3a5f"); }
+      });
+    }
+    // Coming back with the browser's Back button can show an older copy of the page.
+    addEventListener("pageshow", (e) => { if (e.persisted && full() !== open) location.reload(); });
+  }
   document.querySelectorAll("[data-player]").forEach((box) => {
     const figs = [...box.querySelectorAll("figure")], btns = [...box.querySelectorAll(".rail button")], cap = box.querySelector(".caption");
     const show = (i) => { figs.forEach((f, k) => { f.hidden = k !== i; }); btns.forEach((b, k) => b.setAttribute("aria-pressed", k === i)); cap.textContent = btns[i].dataset.t; };
@@ -43,6 +64,8 @@
     const slip = () => { const x = row.scrollLeft, d = x < left(2) ? 1 : x > left(all.length - 3) ? -1 : 0; if (!d || goal) return; const s = row.style.scrollSnapType; row.style.scrollSnapType = "none"; row.scrollTo({ left: x + d * round(), behavior: "instant" }); row.style.scrollSnapType = s; if (drag) drag.from += d * round(); cur = near(); };
     row.addEventListener("scroll", () => { slip(); ask(); tell(goal ? cur : near()); clearTimeout(wait); wait = setTimeout(settle, 140); });
     row.addEventListener("keydown", (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); go(d); } });
+    // The headphones ask for a card by its number. Take the shorter way round.
+    row.addEventListener("front", (e) => { let d = e.detail - (wrap(cur) - count); if (d > count / 2) d -= count; if (d < -count / 2) d += count; if (d) go(d); });
     row.addEventListener("wheel", () => { if (goal) { goal = false; row.style.scrollSnapType = ""; } }, { passive: true });
     row.addEventListener("pointerdown", (e) => { moved = false; if (goal) { goal = false; row.style.scrollSnapType = ""; } if (e.pointerType === "mouse" && !e.button) { settle(); drag = { x: e.clientX, from: row.scrollLeft }; } });
     addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) { moved = true; row.classList.add("held"); row.style.scrollSnapType = "none"; } if (moved) row.scrollTo({ left: drag.from - dx, behavior: "instant" }); });
@@ -185,4 +208,21 @@
     }));
     pick(notes[0]);
   });
+  // The design and code switch: slide the knob, flip the lights here, then open the other version.
+  const flip = document.querySelector(".swap");
+  if (flip) {
+    const was = [flip.className, document.body.className];
+    const fetchIt = () => { if (document.querySelector("link[rel=prefetch]")) return; const l = document.createElement("link"); l.rel = "prefetch"; l.href = flip.href; document.head.append(l); };
+    for (const e of ["pointerenter", "focus"]) flip.addEventListener(e, fetchIt);
+    let going = false;
+    flip.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      e.preventDefault(); if (going) return; going = true;
+      flip.classList.toggle("on-code");
+      setTimeout(() => document.body.classList.toggle("code"), 170);
+      setTimeout(() => { try { sessionStorage.setItem("lights", "1"); } catch {} location.href = flip.href; }, 300);
+    });
+    // Coming back with the browser's Back button shows this page as it was left, so put it right.
+    addEventListener("pageshow", (e) => { if (e.persisted) { [flip.className, document.body.className] = was; going = false; } });
+  }
 }

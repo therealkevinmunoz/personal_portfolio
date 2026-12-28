@@ -1,5 +1,5 @@
 /* Selection cursor: a crosshair that outlines whatever can be clicked.
-   Project pages (body.inner) show the crosshair only, without the outline.
+   The rainbow and the design and code switch grow on their own, so they get the crosshair only.
    Add before </body>:  <script src="selection-cursor.js" defer></script>
    Leave something out with data-cursor="off". Add something with data-cursor="on". */
 (() => {
@@ -8,7 +8,7 @@
   const COLOR = '#fdbb16', EDGE = '#10171e';
   const GAP = 6, GAP_PRESSED = 3;
   const CLICKABLE = 'a[href],button,summary,label[for],select,[role=button],[role=link],[role=tab],[role=switch],input[type=checkbox],input[type=radio],input[type=submit],input[type=button],[data-cursor=on]';
-  const OUTLINE = !document.body.classList.contains('inner');
+  const OWN_OUTLINE = '.rainbow a,.swap';
   const TYPING = 'textarea,[contenteditable]:not([contenteditable=false]),input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=range]):not([type=color]):not([type=file])';
   // Places that keep the browser's own cursor.
   const NATIVE = `${TYPING},iframe,select,[data-cursor=off],[data-cursor=off] *`;
@@ -63,7 +63,7 @@
     const native = !el || !el.closest || el.closest(NATIVE);
     on = !native;
     root.classList.toggle('sel-on', on);
-    let next = native || !OUTLINE ? null : el.closest(CLICKABLE);
+    let next = native || el.closest(OWN_OUTLINE) ? null : el.closest(CLICKABLE);
     if (next && (next.disabled || next.getAttribute('aria-disabled') === 'true')) next = null;
     if (next && !target) { // grow from the pointer, not from the last target
       const r = shapeOf(next).getBoundingClientRect();
