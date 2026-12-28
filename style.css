@@ -74,6 +74,8 @@ ins{text-decoration:none}
 @container(max-width:900px){.boxes{height:calc(100svh - calc(128*var(--u)))}.boxes .box{flex-basis:calc(84*var(--w))}.face-card{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:calc(16*var(--u))}.boxes .box p{margin-bottom:calc(10*var(--u))}}
 .boxes .art img[src*="d2s-title"]{object-position:bottom}
 .gold{position:absolute;top:calc(14*var(--u));right:calc(14*var(--u));width:clamp(calc(44*var(--u)),calc(4*var(--w)),calc(60*var(--u)));z-index:1;fill:#ffc61a;stroke:#a87400;stroke-width:1.6;stroke-linejoin:round}
+/* Product design gets a blue star. On a phone it sits on the blue waves, so it needs a white edge there. */
+.gold.blue{fill:#2f80e6;stroke:#174a8c}@container(max-width:900px){body:not(.code) .gold.blue{stroke:#fff;stroke-width:2.6}}
 .boxes .box{position:relative}
 .boxes{isolation:isolate}
 .home .hero{padding-top:calc(8*var(--u))}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -226,6 +228,10 @@ dialog.large{border:0;padding:0;margin:auto;max-width:94vw;max-height:94svh;back
 .shade::before,.shade::after{animation:cover .17s cubic-bezier(.6,0,.3,1) both}.to-code::before,.to-design::after{transform-origin:top}.to-code::after,.to-design::before{transform-origin:bottom}@keyframes cover{from{transform:scaleY(0)}}
 .now-code::before{height:100%}.now-code::after{display:none}.now-code::before{animation:clear .12s ease-out both}@keyframes clear{to{opacity:0;visibility:hidden}}
 .now-design::before,.now-design::after{animation:part .2s cubic-bezier(.6,0,.2,1) both}.now-design::before{transform-origin:top}.now-design::after{transform-origin:bottom}@keyframes part{to{transform:scaleY(0);visibility:hidden}}
+/* To Meet the Engineer: one sheet of all the project colors, sliding right to left over both pages */
+.shade.across::before,.now-meet::before{content:"";position:fixed;inset:0;height:auto;z-index:99;pointer-events:none;background:var(--rainbow);transform-origin:center}.shade.across::after{display:none}
+.shade.across::before{animation:enter .32s cubic-bezier(.45,0,.7,.8) both}@keyframes enter{from{transform:translateX(101%)}}.now-meet::before{animation:exit .42s cubic-bezier(.3,.2,.3,1) both}@keyframes exit{to{transform:translateX(-101%);visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.now-meet::before{display:none}}
 @media(prefers-reduced-motion:reduce){.top .swap,.top .swap::before,.swap span{transition:none}.shade,.now-code::before,.now-code::after,.now-design::before,.now-design::after{display:none}}
 
 /* Read aloud: headphones that appear while the highlighter is on. */
@@ -261,5 +267,5 @@ dialog.large{border:0;padding:0;margin:auto;max-width:94vw;max-height:94svh;back
 .tongues{gap:calc(10*var(--u))}.tongues .tag{display:inline-block;margin-left:calc(6*var(--u));padding:calc(3*var(--u)) calc(10*var(--u));border-radius:calc(6*var(--u));background:#dbe6f3;color:#1f3a5f;font-size:calc(15*var(--u));font-weight:600;line-height:1.3;vertical-align:middle}.code .tongues .tag{background:#ffc61a;color:#14181d}
 
 /* Card pictures: square, whole at every size, on a background that matches their edges. The plug-in's icon sits beside the picture. */
-.boxes .face-card .art.sq{border:0;grid-template:minmax(0,1fr)/minmax(0,1fr)}.boxes .face-card .art.sq img{object-fit:contain;object-position:center}.boxes .face-card .art.sq img[src*="dock-to-stock"]{object-position:bottom}
+.boxes .face-card .art.sq{border:0;grid-template:minmax(0,1fr)/minmax(0,1fr)}.boxes .face-card .art.sq img{object-fit:contain;object-position:center}.boxes .face-card .art.sq img[src*="dock-to-stock"]{object-fit:cover}
 .boxes .face-card>.badge{position:absolute;right:calc(28*var(--u));bottom:calc(28*var(--u));width:calc(84*var(--u));height:calc(84*var(--u));object-fit:contain;border-radius:22%;box-shadow:0 calc(6*var(--u)) calc(18*var(--u)) #0004}@container(max-width:900px){.boxes .face-card>.badge{display:none}.boxes .face-card .art.sq{border-bottom:1px solid var(--line)}}

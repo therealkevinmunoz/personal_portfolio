@@ -1,5 +1,12 @@
 {
   const $ = (id) => document.getElementById(id);
+  // On the way to Meet the Engineer, every project's color slides across the screen, from right to left. The next page finishes the slide.
+  const across = (to) => {
+    if (document.querySelector(".shade")) return; if (matchMedia("(prefers-reduced-motion: reduce)").matches) { location.href = to; return; }
+    const sheet = document.createElement("div"); sheet.className = "shade across"; document.body.append(sheet);
+    setTimeout(() => { try { sessionStorage.setItem("lights", "meet"); } catch {} location.href = to; }, 340);
+  };
+  document.addEventListener("click", (e) => { const a = e.target.closest(".pager a, .ends a"); if (a?.getAttribute("href") === "meet-the-engineer.html" && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); across(a.href); } });
   // The hidden page: note each project opened in this browser session. The end depends on where someone started: once
   // they have been all the way around, the link back to their first project leads to my contact card instead.
   // Going around the home page's carousel opens it too ("met").
@@ -13,11 +20,13 @@
       const shut = document.querySelector("[data-locked]"); if (shut) { shut.hidden = true; document.querySelector("[data-open]").hidden = false; }
       const n = document.querySelector(".pager[data-all] p"); if (n) n.textContent = n.textContent.replace(/\d+$/, every.length + 1);
       const seen = read(), first = every.indexOf(seen[0]), at = (i) => every[(i + every.length) % every.length], back = seen[1] === at(first - 1);
-      const side = first < 0 || !every.includes(here) ? "" : !back && here === at(first - 1) ? "next" : back && here === at(first + 1) ? "prev" : "";
-      // On the contact card, Next goes back to where they started.
-      if (shut && first >= 0) for (const [rel, slug] of [["prev", at(first - 1)], ["next", at(first)]]) {
-        const a = document.querySelector(`.ends a[rel=${rel}]`), from = document.querySelector(`.rainbow a[href="${slug}.html"]`);
-        if (a && from) { a.href = from.getAttribute("href"); a.querySelector("strong").textContent = from.textContent; if (rel === "next") a.style.setProperty("--tint", from.style.getPropertyValue("--tint")); }
+      // After the first visit, the card keeps one place: after the last project and before the first. Otherwise its Next would lead back to itself.
+      let been = ""; try { been = sessionStorage.getItem("been"); if (shut) sessionStorage.setItem("been", "1"); } catch {}
+      const side = !every.includes(here) ? "" : been ? (here === at(-1) ? "next" : here === every[0] ? "prev" : "") : first < 0 ? "" : !back && here === at(first - 1) ? "next" : back && here === at(first + 1) ? "prev" : "";
+      // On the contact card, Next is always the first project. Previous is the last one they saw, unless that's the first project too.
+      if (shut && !been && first > 1) {
+        const a = document.querySelector(".ends a[rel=prev]"), from = document.querySelector(`.rainbow a[href="${at(first - 1)}.html"]`);
+        if (a && from) { a.href = from.getAttribute("href"); a.querySelector("strong").textContent = from.textContent; }
       }
       if (side) document.querySelectorAll(`.pager[data-all] a[rel=${side}], .ends a[rel=${side}]`).forEach((a) => {
         a.href = "meet-the-engineer.html"; const name = list.dataset.title;
@@ -65,28 +74,28 @@
     // The end is wherever someone started. lap counts the cards moved from there, one way or the other. A full
     // circle opens the contact card in place of the first card again, and the next lap starts from here.
     let lap = 0, last = -1, leaving = false; try { lap = +sessionStorage.getItem("lap") || 0; } catch {}
-    const step = (k) => (last < 0 ? 0 : ((k - last + count * 1.5) % count) - count / 2), around = (n) => Math.abs(n) >= count && !document.body.classList.contains("tc");
+    const step = (k) => (last < 0 ? 0 : ((k - last + count * 1.5) % count) - count / 2), around = (n) => Math.abs(n) >= count;
+    // Someone who goes back and forth gets there too: once every card has been in front, the next move opens it.
+    let cards = []; try { cards = JSON.parse(sessionStorage.getItem("cards")) || []; } catch {}
+    const saw = (l) => { cards = l; try { sessionStorage.setItem("cards", JSON.stringify(l)); } catch {} }, done = () => cards.length >= count;
     const keep = (n) => { lap = n; try { sessionStorage.setItem("lap", n); } catch {} };
     const meet = () => {
-      if (leaving) return; leaving = true; keep(0); const to = document.body.classList.contains("code") ? "code" : "design";
-      const leave = () => { location.href = real[0].getAttribute("href").replace(/[^/]+$/, "meet-the-engineer.html"); };
+      if (leaving) return; leaving = true; keep(0); saw([]);
       try { sessionStorage.setItem("met", "1"); } catch {}
-      if (still.matches) return leave();
-      const shade = document.createElement("div"); shade.className = `shade to-${to}`; document.body.append(shade);
-      setTimeout(() => { try { sessionStorage.setItem("lights", to); } catch {} leave(); }, 180);
+      across(real[0].getAttribute("href").replace(/[^/]+$/, "meet-the-engineer.html"));
     };
     addEventListener("pageshow", (e) => { if (e.persisted) { document.querySelector(".shade")?.remove(); leaving = false; jump(wrap(cur)); } });
-    const show = () => { const k = wrap(cur) - count; tell(cur); keep((lap + step(k)) % count); last = k; try { sessionStorage.setItem("box", k); } catch {} };
+    const show = () => { const k = wrap(cur) - count; tell(cur); keep((lap + step(k)) % count); last = k; if (!cards.includes(k)) saw([...cards, k]); try { sessionStorage.setItem("box", k); } catch {} };
     const jump = (i) => { row.style.scrollSnapType = "none"; row.scrollTo({ left: left(i), behavior: "instant" }); cur = i; row.style.scrollSnapType = ""; paint(); };
     const near = () => all.reduce((m, b, i) => (Math.abs(left(i) - row.scrollLeft) < Math.abs(left(m) - row.scrollLeft) ? i : m), 0);
     const settle = () => { if (drag) return; if (goal && Math.abs(left(cur) - row.scrollLeft) >= 3) { if (tries++ < 12) { clearTimeout(wait); wait = setTimeout(settle, 140); return; } jump(cur); } goal = false; const i = near(); cur = i; if (Math.abs(left(i) - row.scrollLeft) < 3) { row.style.scrollSnapType = ""; if (wrap(i) !== i) jump(wrap(i)); } show(); };
-    const go = (d, tour) => { if (!tour && d && around(lap + d)) return meet(); if (wrap(cur) !== cur) { const off = row.scrollLeft - left(cur), i = wrap(cur); jump(i); row.style.scrollSnapType = "none"; row.scrollTo({ left: left(i) + off, behavior: "instant" }); } cur += d; goal = true; tries = 0; row.style.scrollSnapType = "none"; row.scrollTo({ left: left(cur), behavior: still.matches ? "instant" : "smooth" }); show(); clearTimeout(wait); wait = setTimeout(settle, 160); };
+    const go = (d, tour) => { if (!tour && d && (around(lap + d) || done())) return meet(); if (wrap(cur) !== cur) { const off = row.scrollLeft - left(cur), i = wrap(cur); jump(i); row.style.scrollSnapType = "none"; row.scrollTo({ left: left(i) + off, behavior: "instant" }); } cur += d; goal = true; tries = 0; row.style.scrollSnapType = "none"; row.scrollTo({ left: left(cur), behavior: still.matches ? "instant" : "smooth" }); show(); clearTimeout(wait); wait = setTimeout(settle, 160); };
     // Still moving near an edge: slip back one full set. The cards look the same there, so nothing seems to change.
     const slip = () => { const x = row.scrollLeft, d = x < left(2) ? 1 : x > left(all.length - 3) ? -1 : 0; if (!d || goal) return; const s = row.style.scrollSnapType; row.style.scrollSnapType = "none"; row.scrollTo({ left: x + d * round(), behavior: "instant" }); row.style.scrollSnapType = s; if (drag) drag.from += d * round(); cur = near(); };
-    row.addEventListener("scroll", () => { slip(); ask(); if (!goal && !drag && around(lap + step(wrap(near()) - count))) return meet(); tell(goal ? cur : near()); clearTimeout(wait); wait = setTimeout(settle, 140); });
+    row.addEventListener("scroll", () => { slip(); ask(); if (!goal && !drag && last >= 0) { const k = wrap(near()) - count; if (around(lap + step(k)) || (k !== last && done())) return meet(); } tell(goal ? cur : near()); clearTimeout(wait); wait = setTimeout(settle, 140); });
     row.addEventListener("keydown", (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); go(d); } });
     // The headphones ask for a card by its number. Take the shorter way round.
-    row.addEventListener("front", (e) => { let d = e.detail - (wrap(cur) - count); if (d > count / 2) d -= count; if (d < -count / 2) d += count; if (d) { go(d, true); keep(0); } });
+    row.addEventListener("front", (e) => { let d = e.detail - (wrap(cur) - count); if (d > count / 2) d -= count; if (d < -count / 2) d += count; if (d) { go(d, true); keep(0); saw([]); } });
     row.addEventListener("wheel", () => { if (goal) { goal = false; row.style.scrollSnapType = ""; } }, { passive: true });
     row.addEventListener("pointerdown", (e) => { moved = false; if (goal) { goal = false; row.style.scrollSnapType = ""; } if (e.pointerType === "mouse" && !e.button) { settle(); drag = { x: e.clientX, from: row.scrollLeft }; } });
     addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) { moved = true; row.classList.add("held"); row.style.scrollSnapType = "none"; } if (moved) row.scrollTo({ left: drag.from - dx, behavior: "instant" }); });
@@ -286,6 +295,6 @@
       setTimeout(() => { try { sessionStorage.setItem("lights", to); } catch {} location.href = flip.href; }, 180);
     });
     // Coming back with the browser's Back button shows this page as it was left, so put it right.
-    addEventListener("pageshow", (e) => { if (e.persisted) { document.querySelector(".shade")?.remove(); document.documentElement.classList.remove("now-code", "now-design"); [flip.className, document.body.className] = was; going = false; } });
+    addEventListener("pageshow", (e) => { if (e.persisted) { document.querySelector(".shade")?.remove(); document.documentElement.classList.remove("now-code", "now-design", "now-meet"); [flip.className, document.body.className] = was; going = false; } });
   }
 }
