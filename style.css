@@ -191,7 +191,7 @@ dialog.large{border:0;padding:0;margin:auto;max-width:94vw;max-height:94svh;back
 /* AI skills, on both versions of a project */
 .skills ul{list-style:none;margin:calc(26*var(--u)) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(calc(300*var(--u)),100%),1fr));gap:calc(18*var(--u))}.skills li{padding:calc(20*var(--u)) calc(22*var(--u));background:#fff;border:1px solid var(--line);border-top:calc(4*var(--u)) solid var(--navy);border-radius:calc(8*var(--u))}.skills h3{font-size:calc(19*var(--u));line-height:1.25;margin-bottom:calc(8*var(--u))}.skills p{margin:0}.code .skills li{background:#1b232c;border-color:#2c3742;border-top-color:#ffc61a}
 /* Project banners, in rainbow order. Colors come from build.mjs */
-.cover{background:var(--band,var(--tint))}.cover.tall img{width:auto;max-width:100%;max-height:calc(600*var(--u))}.code .ends .next{--tint:#1c2530!important}
+.cover{background:var(--band,var(--tint))}.cover.tall img{width:auto;max-width:100%;max-height:calc(600*var(--u))}
 /* The hidden page: my contact card, after every project has been opened */
 [data-open][hidden],[data-locked][hidden]{display:none}
 .vcard{display:flex;align-items:center;gap:calc(48*var(--u))}.vcard img{width:calc(240*var(--u));height:calc(240*var(--u));border-radius:50%;object-fit:cover;flex:none}.vcard h1{margin:0 0 .15em}.vcard p{margin:0 0 calc(10*var(--u))}.vcard .go{display:inline-grid;position:relative;max-width:100%;margin-top:calc(12*var(--u));padding:calc(13*var(--u)) calc(28*var(--u));text-decoration:none}.code .vcard .go{background:#ffc61a;color:#14181d}
