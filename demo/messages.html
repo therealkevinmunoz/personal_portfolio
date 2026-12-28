@@ -5,13 +5,13 @@
 .pick{display:flex;border:1px solid #dedbd8;border-radius:8px;overflow:hidden}.pick button{flex:1;min-height:46px;border:0;background:#fff;font-weight:600;cursor:pointer}.pick button+button{border-left:1px solid #dedbd8}.pick [aria-pressed=true]{background:#1f3a5f;color:#fff}
 .now{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;margin:14px 0 10px;min-height:46px}.now b{font-size:17px}.now span{color:#5f5a58;font-variant-numeric:tabular-nums}
 .k{position:relative;height:350px;border:1px solid #cfd3d6;border-radius:8px;overflow:hidden;background:#ececeb}
-.bar{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;background:#fdbb16}.bar i{flex:1}.ic{width:32px;height:32px;border:0;border-radius:6px;background:#0000;display:grid;place-items:center}.ic svg{width:20px;height:20px;fill:none;stroke:#22201f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.find{width:min(150px,30%);height:28px;border-radius:14px;background:#fff;color:#767170;font-size:12px;padding:5px 12px;white-space:nowrap;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;background:#fdbb16}.bar i{flex:1}.ic{width:32px;height:32px;border:0;border-radius:6px;background:#0000;display:grid;place-items:center}.ic svg{width:20px;height:20px;fill:none;stroke:#22201f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.find{width:min(160px,45%);height:28px;border-radius:14px;background:#fff;color:#767170;font-size:12px;padding:5px 12px;white-space:nowrap;overflow:hidden}
 .name{background:#1f3a5f;color:#fff;padding:10px 16px;font-weight:600}.in{padding:14px 16px;display:grid;gap:10px}.two{grid-template-columns:1fr 1fr}
 .w{background:#fff;border-radius:6px;padding:10px 12px;min-height:44px}.w s{display:block;height:8px;border-radius:4px;background:#e2e4e5;margin:9px 0;text-decoration:none}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cards u{height:92px;border-radius:6px;background:#fff;display:grid;align-items:end;padding:8px;text-decoration:none}.cards u::after{content:"";height:16px;border-radius:3px;background:#1f3a5f}
 .p{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;border:0;background:none;text-align:left;padding:4px 8px;border-radius:6px;color:inherit}.p em{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 Arial;color:#000}
-.menu{position:absolute;left:8px;top:42px;background:#fff;border-radius:6px;box-shadow:0 8px 24px #0004;padding:6px;width:190px}.menu .p{min-height:36px}
+button.find{border:0;text-align:left}.find.wide{width:min(250px,60%);color:#22201f}input.find{border:0;font-size:16px}.found{position:absolute;right:12px;top:42px;background:#fff;border-radius:6px;box-shadow:0 8px 24px #0004;padding:6px;width:min(250px,60%)}.found .ic{margin-left:auto}.found .p{min-height:32px}.found h5{margin:6px 8px 0;font-size:12px;color:#5f5a58}
 .hot{outline:3px solid #b83222;outline-offset:2px;cursor:pointer;animation:p 1.4s infinite}@keyframes p{50%{outline-color:#b8322255}}@media(prefers-reduced-motion:reduce){.hot{animation:none}}
-.type{display:flex;gap:8px;margin-top:auto}.type input{flex:1;min-width:0;height:40px;border:1px solid #b9bcbe;border-radius:6px;padding:0 10px}.type button{border:0;border-radius:6px;background:#2f6fb3;color:#fff;padding:0 16px;min-height:40px}.type button:disabled{opacity:.45}
+.full{height:100%;background:#fff}.who{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #dedbd8}.who em{flex:none;width:36px;height:36px;border-radius:50%;background:#fdbb16;display:grid;place-items:center;font:700 16px/1 Arial}.who strong,.who small{display:block}.who small{color:#5f5a58}.none{text-align:center;margin-top:24px;font-size:14px}.type{display:flex;gap:8px;margin-top:auto}.type input{flex:1;min-width:0;height:40px;border:1px solid #b9bcbe;border-radius:6px;padding:0 10px}.type button{border:0;border-radius:6px;background:#2f6fb3;color:#fff;padding:0 16px;min-height:40px}.type button:disabled{opacity:.45}
 .panel{position:absolute;right:16px;bottom:12px;top:52px;width:min(330px,calc(100% - 32px));background:#fff;border-radius:10px;box-shadow:0 10px 30px #0004;padding:10px 12px;display:flex;flex-direction:column}.panel h4{margin:0 0 6px;font-size:15px}.chatb{position:absolute;right:18px;bottom:16px;width:52px;height:52px;border:0;border-radius:50%;background:#1f3a5f;display:grid;place-items:center}.chatb svg{width:26px;stroke:#fff}
 .bub{align-self:flex-end;background:#e3eef8;border-radius:10px 10px 2px 10px;padding:8px 12px;margin:6px 0;max-width:80%;justify-self:end}
 .why{margin:12px 0 0;min-height:44px;max-width:70ch}.again{min-height:44px;border:1px solid #22201f;background:#fff;border-radius:6px;padding:0 18px;font-weight:600;cursor:pointer}
@@ -21,24 +21,26 @@
 <div class="now"><b id="do" role="status"></b><span id="count"></span></div>
 <div class="k" id="k"></div>
 <p class="why" id="why"></p>
-<p class="note">A simplified drawing with made-up names, not a screenshot. The steps come from Kintone’s help pages.</p>
+<p class="note">A simplified drawing with made-up names, not a screenshot.</p>
 <script>
 (() => {
   const $ = (x) => document.getElementById(x), svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const GRID = svg('<path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01" stroke-width="4"/>'), MAIL = svg('<path d="M4 5h16v11H11l-5 4v-4H4z"/>'), CHAT = svg('<path d="M3 4h12v9H8l-3 3v-3H3zM18 9h3v9h-2v3l-3-3h-5"/>');
   const WHO = [["A", "Amara Osei", "#e8513d"], ["B", "Ben Whitlock", "#fdbb16"], ["C", "Carla Jimenez", "#00a5e3"], ["D", "Daniel Park", "#3bab6b"]];
-  const bar = (hot) => `<div class="bar"><button class="ic${hot ? " hot" : ""}" ${hot ? "data-go" : "tabindex=-1"} aria-label="Quick access menu">${GRID}</button><i></i><span class="find">Search</span></div>`;
+  // at: 1 the search box is the next click, 2 a name is typed here, 3 the name has been typed
+  const bar = (at) => `<div class="bar"><span class="ic">${GRID}</span><i></i>${at === 1 ? `<button class="find hot" data-go>Search all contents</button>` : at === 2 ? `<input class="find wide hot" data-type aria-label="Search for a person" autocomplete="off" maxlength="40">` : `<span class="find${at ? " wide" : ""}">${at ? "Ben" : "Search all contents"}</span>`}</div>`;
   const front = `<div class="name">Dock to Stock</div><div class="in two"><div class="w"><strong>Assigned to me</strong><s></s><s></s><s></s><s></s></div><div class="cards"><u></u><u></u><u></u><u></u><u></u><u></u></div></div>`;
   const people = (hot) => WHO.map(([l, n, c], i) => `<button class="p${hot && i === 1 ? " hot" : ""}" ${hot && i === 1 ? "data-go" : "tabindex=-1"}><em style="background:${c}">${l}</em>${n}</button>`).join("");
+  // Kintone's search covers everything, so people share the results with spaces, threads and apps.
+  const found = (hot) => `<div class="found"${hot ? "" : " hidden"}><h5>People</h5><span class="p"><em style="background:${WHO[1][2]}">B</em>${WHO[1][1]}<button class="ic${hot ? " hot" : ""}" ${hot ? "data-go" : "tabindex=-1"} aria-label="Send Ben a message">${MAIL}</button></span>${[["Spaces", "Benefits and HR"], ["Threads", "Bench repair, dock 2"], ["Apps", "Benefits Requests"]].map(([h, t]) => `<h5>${h}</h5><span class="p">${t}</span>`).join("")}</div>`;
   const box = (sent) => (sent ? `<div class="bub">${sent}</div>` : `<form class="type"><input aria-label="Message to Ben" placeholder="Is lot 31 ready?" autocomplete="off" maxlength="80"><button>Send</button></form>`);
   const line = (a) => a.replace(/[<>&]/g, "");
   const ways = [
     [ // [what to do, picture, what it costs, pages opened so far]
-      ["Open the Quick access menu", () => bar(1) + front, "You’re on the front page, looking at the lot you want to ask about.", 0],
-      ["Choose People", () => bar() + front + `<div class="menu"><button class="p" tabindex=-1>Portal</button><button class="p hot" data-go>People</button></div>`, "The menu lists places, so you have to know that messages start from People.", 0],
-      ["Find Ben in the list", () => bar() + `<div class="name">People</div><div class="in"><div class="w">${people(1)}</div></div>`, "The front page is gone. This list covers Kintone users, not only this team.", 1],
-      ["Click the Send private message icon", () => bar() + `<div class="name" style="display:flex;justify-content:space-between;align-items:center">Ben Whitlock<button class="ic hot" data-go aria-label="Send private message" style="background:#fff">${MAIL}</button></div><div class="in"><div class="w"><s></s><s></s></div><div class="w"><s></s><s></s></div></div>`, "It’s a small icon on Ben’s page. It’s easy to miss.", 2],
-      ["Write your message and send it", (t) => bar() + `<div class="name">Messages: Ben Whitlock</div><div class="in" style="height:262px;align-content:end">${box(t)}</div>`, "A third page. The lot you were asking about is no longer on screen.", 3],
+      ["Click Search", () => bar(1) + front, "You’re on the front page, looking at the lot you want to ask about.", 0],
+      ["Remember the name and type it: Ben", () => bar(2) + front + found(), "Nothing shows up until you type. If you can’t remember the name, you’re stuck here.", 0],
+      ["Click the chat icon beside Ben", () => bar(3) + front + found(1), "Search brings up people, spaces, threads and apps together. Ben is one result among them, with a small icon beside the name.", 0],
+      ["Write your message and send it", (t) => bar() + `<div class="full"><div class="who"><em>B</em><span><strong>Messages with Ben Whitlock</strong><small>You can send a private message to Ben Whitlock.</small></span></div><div class="in">${box(t)}${t ? "" : `<b class="none">No messages with Ben Whitlock yet.</b>`}</div></div>`, "The message takes the full width of the page. The lot you were asking about is no longer on screen.", 1],
     ],
     [
       ["Open the chat", () => bar() + front + `<button class="chatb hot" data-go aria-label="Open chat">${CHAT}</button>`, "One button in the corner of the front page.", 0],
@@ -53,11 +55,12 @@
     $("do").textContent = sent ? "Sent" : s[0]; $("count").textContent = sent ? `${n} steps, ${pages(s[3]).toLowerCase()}` : `Step ${i + 1} of ${n}. ${pages(s[3])}`;
     $("k").innerHTML = s[1](sent && line(sent));
     $("why").innerHTML = sent ? `<button class="again" type="button">${w ? "Try it the old way" : "Try it with Member Chat"}</button>` : s[2];
-    const go = $("k").querySelector("[data-go]"), form = $("k").querySelector("form");
+    const go = $("k").querySelector("[data-go]"), form = $("k").querySelector("form"), type = $("k").querySelector("[data-type]");
     if (go) go.onclick = () => { i++; draw("", true); };
+    if (type) type.oninput = () => { $("k").querySelector(".found").hidden = !/^\s*b/i.test(type.value); if (/^\s*ben/i.test(type.value)) { i++; draw("", true); } };
     if (form) { form.onsubmit = (e) => { e.preventDefault(); draw(form.firstChild.value.trim() || form.firstChild.placeholder, true); }; }
     if (sent) $("why").firstChild.onclick = () => { w = 1 - w; i = 0; draw("", true); };
-    if (focus) (go || form?.firstChild || $("why").firstChild).focus({ preventScroll: true });
+    if (focus) (go || type || form?.firstChild || $("why").firstChild).focus({ preventScroll: true });
   };
   document.querySelectorAll("[data-w]").forEach((b) => { b.onclick = () => { w = +b.dataset.w; i = 0; draw(); }; });
   draw();

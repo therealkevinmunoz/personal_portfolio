@@ -208,7 +208,8 @@
     }));
     pick(notes[0]);
   });
-  // The design and code switch: slide the knob, flip the lights here, then open the other version.
+  // The design and code switch: slide the knob, cover the page, then open the other version.
+  // To code, black closes in from the top and bottom. To design, yellow opens out from the center. style.css has the moves.
   const flip = document.querySelector(".swap");
   if (flip) {
     const was = [flip.className, document.body.className];
@@ -219,10 +220,11 @@
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       e.preventDefault(); if (going) return; going = true;
       flip.classList.toggle("on-code");
-      setTimeout(() => document.body.classList.toggle("code"), 170);
-      setTimeout(() => { try { sessionStorage.setItem("lights", "1"); } catch {} location.href = flip.href; }, 300);
+      const to = document.body.classList.contains("code") ? "design" : "code";
+      const shade = document.createElement("div"); shade.className = `shade to-${to}`; document.body.append(shade);
+      setTimeout(() => { try { sessionStorage.setItem("lights", to); } catch {} location.href = flip.href; }, 180);
     });
     // Coming back with the browser's Back button shows this page as it was left, so put it right.
-    addEventListener("pageshow", (e) => { if (e.persisted) { [flip.className, document.body.className] = was; going = false; } });
+    addEventListener("pageshow", (e) => { if (e.persisted) { document.querySelector(".shade")?.remove(); document.documentElement.classList.remove("now-code", "now-design"); [flip.className, document.body.className] = was; going = false; } });
   }
 }

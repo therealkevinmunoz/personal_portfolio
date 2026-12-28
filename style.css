@@ -92,7 +92,7 @@ ins{text-decoration:none}
 @media(max-width:600px){.top{flex-wrap:nowrap;gap:calc(8*var(--u))}}
 .code .big{color:#ffc61a}
 @container(max-width:900px){.boxes .say{min-height:calc(240*var(--u));align-content:start}}
-.top .swap{display:flex;gap:calc(2*var(--u));padding:calc(3*var(--u));min-height:calc(44*var(--u));border:1px solid var(--line);border-radius:calc(999*var(--u));background:var(--field);color:var(--soft)}.swap span{display:grid;place-items:center;width:calc(42*var(--u));height:calc(36*var(--u));border-radius:calc(999*var(--u))}.swap:hover{border-color:currentColor}.swap .dot{stroke-width:3}.swap .tip{fill:currentColor}
+.top .swap{display:flex;gap:calc(2*var(--u));padding:calc(3*var(--u));min-height:calc(44*var(--u));border:1px solid var(--line);border-radius:calc(999*var(--u));background:var(--field);color:var(--soft)}.swap span{display:grid;place-items:center;width:calc(42*var(--u));height:calc(36*var(--u));border-radius:calc(999*var(--u))}.swap:hover{border-color:currentColor}.top .solid{fill:currentColor;stroke:none;fill-rule:evenodd}.swap .paints{width:calc(22*var(--u));height:calc(22*var(--u));stroke:none}.swap .tip{fill:currentColor}
 .code .art.fit{background:#10151b}.code .art.drawn{background:#4a1c16}.code .drawn .flow li,.code .odo b{background:#12171d;color:#e9edf1}.code .odo b:last-child{background:#ffc61a;color:#14181d}
 /* The header lines up with the main card: same width as .boxes .box. */
 .home .top{padding-inline:calc((100% - min(calc(1440*var(--u)),76vw))/2)}
@@ -210,12 +210,17 @@ dialog.large{border:0;padding:0;margin:auto;max-width:94vw;max-height:94svh;back
 @media(prefers-reduced-motion:reduce){.rainbow a::before,.rainbow span{transition:none}}
 .rainbow a:first-child:is(:hover,:focus-visible)::before{left:0}.rainbow a:last-child:is(:hover,:focus-visible)::before{right:0}.rainbow:has(a:hover) a:not(:hover) span{opacity:0}.rainbow:has(a:hover) a:not(:hover)::before{inset:0 0 auto;height:150%;border-radius:0;box-shadow:none}
 
-/* The design and code switch: it grows under the pointer, its knob slides, and the page changes like a light switch. */
+/* The design and code switch: it grows under the pointer, its knob slides, and panels cover the page while the other version opens. */
 .top .swap{transition:transform .18s ease-out}.top .swap:is(:hover,:focus-visible){transform:scale(1.2)}.top .swap:active{transform:scale(1.12)}
-.top .swap::before{content:"";position:absolute;left:calc(2*var(--u));top:50%;width:calc(34*var(--u));height:calc(28*var(--u));margin-top:calc(-14*var(--u));border-radius:calc(999*var(--u));background:#1f3a5f;transition:transform .24s cubic-bezier(.35,1.35,.5,1),background .2s}.top .swap.on-code::before{transform:translateX(calc(36*var(--u)));background:#ffc61a}
+.top .swap::before{content:"";position:absolute;left:calc(2*var(--u));top:50%;width:calc(34*var(--u));height:calc(28*var(--u));margin-top:calc(-14*var(--u));border-radius:calc(999*var(--u));background:#1f3a5f;transition:transform .15s cubic-bezier(.35,1.35,.5,1),background .12s}.top .swap.on-code::before{transform:translateX(calc(36*var(--u)));background:#ffc61a}
 .swap span{position:relative;transition:color .2s}.swap:not(.on-code) span:first-child{color:#fff}.swap.on-code span:last-child{color:#14181d}
-.lights main,.lights .foot{animation:lights .28s ease-out}@keyframes lights{from{opacity:.25}}
-@media(prefers-reduced-motion:reduce){.top .swap,.top .swap::before,.swap span{transition:none}.lights main,.lights .foot{animation:none}}
+/* To code: black closes in from the top and bottom, then clears. To design: yellow grows from the center, then splits there. */
+.shade{position:fixed;inset:0;z-index:99}.shade::before,.shade::after,.now-code::before,.now-code::after,.now-design::before,.now-design::after{content:"";position:fixed;left:0;right:0;height:50.2%;z-index:99;pointer-events:none;background:#000}
+.shade::before,.now-code::before,.now-design::before{top:0}.shade::after,.now-code::after,.now-design::after{bottom:0}.to-design::before,.to-design::after,.now-design::before,.now-design::after{background:#ffc61a}
+.shade::before,.shade::after{animation:cover .17s cubic-bezier(.6,0,.3,1) both}.to-code::before,.to-design::after{transform-origin:top}.to-code::after,.to-design::before{transform-origin:bottom}@keyframes cover{from{transform:scaleY(0)}}
+.now-code::before{height:100%}.now-code::after{display:none}.now-code::before{animation:clear .12s ease-out both}@keyframes clear{to{opacity:0;visibility:hidden}}
+.now-design::before,.now-design::after{animation:part .2s cubic-bezier(.6,0,.2,1) both}.now-design::before{transform-origin:top}.now-design::after{transform-origin:bottom}@keyframes part{to{transform:scaleY(0);visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.top .swap,.top .swap::before,.swap span{transition:none}.shade,.now-code::before,.now-code::after,.now-design::before,.now-design::after{display:none}}
 
 /* Read aloud: headphones that appear while the highlighter is on. */
 #listen{position:fixed;right:calc(24*var(--u));bottom:calc(24*var(--u));z-index:20;display:grid;place-items:center;width:calc(68*var(--u));height:calc(68*var(--u));padding:0;font:inherit;color:#22201f;background:#ffe07a;border:1px solid #22201f;border-radius:50%;box-shadow:0 calc(6*var(--u)) calc(18*var(--u)) #0004}#listen[hidden]{display:none}
