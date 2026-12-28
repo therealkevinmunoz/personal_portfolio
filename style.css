@@ -204,11 +204,14 @@ dialog.large{border:0;padding:0;margin:auto;max-width:94vw;max-height:94svh;back
 .vcard .go .label,.vcard .go .url{grid-area:1/1;overflow-wrap:anywhere}.vcard .go .url,.vcard .go:is(:hover,:focus-visible) .label{visibility:hidden}.vcard .go:is(:hover,:focus-visible) .url{visibility:visible}
 /* The rainbow: one link for each project. Pointing at one makes the bar taller, that color taller still, and shows its name */
 .rainbow{display:flex;position:relative;z-index:5}.rainbow a{flex:1;height:calc(14*var(--u));position:relative;color:#fff;text-decoration:none;outline:0}.rainbow a::after{content:"";position:absolute;inset:calc(-6*var(--u)) 0 calc(-12*var(--u))}
-.rainbow a::before{content:"";position:absolute;inset:0 0 auto;height:100%;background:var(--c);transition:height .18s ease-out,inset .18s ease-out,border-radius .18s,box-shadow .18s}.rainbow:is(:hover,:focus-within) a::before{height:150%}.rainbow a:is(:hover,:focus-visible){z-index:1}.rainbow a:is(:hover,:focus-visible)::before{inset:0 calc(-3*var(--u)) auto;height:calc(56*var(--u));border-radius:calc(7*var(--u));box-shadow:0 0 0 calc(5*var(--u)) #fff}
-.rainbow span{position:absolute;top:calc(65*var(--u));left:50%;padding:calc(7*var(--u)) calc(14*var(--u));background:var(--tint);border-radius:calc(6*var(--u));font-size:calc(19*var(--u));font-weight:600;line-height:1.3;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(-50%) scale(.85);transform-origin:top;transition:transform .18s ease-out,opacity .12s}.rainbow a:is(:hover,:focus-visible) span{opacity:1;transform:translateX(-50%) scale(1.08)}
-.rainbow a:nth-child(-n+4) span{left:calc(8*var(--u));transform:scale(.85);transform-origin:top left}.rainbow a:nth-child(-n+4):is(:hover,:focus-visible) span{transform:scale(1.08)}.rainbow a:nth-last-child(-n+4) span{left:auto;right:calc(8*var(--u));transform:scale(.85);transform-origin:top right}.rainbow a:nth-last-child(-n+4):is(:hover,:focus-visible) span{transform:scale(1.08)}
+.rainbow a::before{content:"";position:absolute;inset:0 0 auto;height:100%;background:var(--c);transition:height .18s ease-out,inset .18s ease-out,border-radius .18s,box-shadow .18s}.rainbow:is(:has(.on),:focus-within) a::before{height:150%}.rainbow a:is(.on,:focus-visible){z-index:1}.rainbow a:is(.on,:focus-visible)::before{inset:0 calc(-3*var(--u)) auto;height:calc(56*var(--u));border-radius:calc(7*var(--u));box-shadow:0 0 0 calc(5*var(--u)) #fff}
+.rainbow span{position:absolute;top:calc(65*var(--u));left:50%;padding:calc(7*var(--u)) calc(14*var(--u));background:var(--tint);border-radius:calc(6*var(--u));font-size:calc(19*var(--u));font-weight:600;line-height:1.3;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(-50%) scale(.85);transform-origin:top;transition:transform .18s ease-out,opacity .12s}.rainbow a:is(.on,:focus-visible) span{opacity:1;transform:translateX(-50%) scale(1.08)}
+.rainbow a:nth-child(-n+4) span{left:calc(8*var(--u));transform:scale(.85);transform-origin:top left}.rainbow a:nth-child(-n+4):is(.on,:focus-visible) span{transform:scale(1.08)}.rainbow a:nth-last-child(-n+4) span{left:auto;right:calc(8*var(--u));transform:scale(.85);transform-origin:top right}.rainbow a:nth-last-child(-n+4):is(.on,:focus-visible) span{transform:scale(1.08)}
 @media(prefers-reduced-motion:reduce){.rainbow a::before,.rainbow span{transition:none}}
-.rainbow a:first-child:is(:hover,:focus-visible)::before{left:0}.rainbow a:last-child:is(:hover,:focus-visible)::before{right:0}.rainbow:has(a:hover) a:not(:hover) span{opacity:0}.rainbow:has(a:hover) a:not(:hover)::before{inset:0 0 auto;height:150%;border-radius:0;box-shadow:none}
+.rainbow a:first-child:is(.on,:focus-visible)::before{left:0}.rainbow a:last-child:is(.on,:focus-visible)::before{right:0}.rainbow:has(a.on) a:not(.on) span{opacity:0}.rainbow:has(a.on) a:not(.on)::before{inset:0 0 auto;height:150%;border-radius:0;box-shadow:none}
+/* By touch, slide along the bar to look, then tap the name to go */
+.code .rainbow a:is(.on,:focus-visible)::before{box-shadow:0 0 0 calc(5*var(--u)) #000}
+.rainbow{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.rainbow.touch .on span{pointer-events:auto;min-height:44px;display:flex;align-items:center;gap:8px;z-index:1}.rainbow.touch .on span::after{content:"\203a";font-size:1.4em;line-height:1}
 
 /* The design and code switch: it grows under the pointer, its knob slides, and panels cover the page while the other version opens. */
 .top .swap{transition:transform .18s ease-out}.top .swap:is(:hover,:focus-visible){transform:scale(1.2)}.top .swap:active{transform:scale(1.12)}
@@ -227,7 +230,17 @@ dialog.large{border:0;padding:0;margin:auto;max-width:94vw;max-height:94svh;back
 #listen svg{width:calc(38*var(--u));height:calc(38*var(--u));fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#listen[aria-pressed=true]{background:#1f3a5f;border-color:#fff;color:#fff}#listen[aria-pressed=true] .cup{fill:#ffc61a;animation:cups 1.2s ease-in-out infinite alternate}@keyframes cups{from{fill-opacity:.25}}
 @media(max-width:1200px){.can-listen .foot{padding-bottom:calc(108*var(--u))}}
 @media(prefers-reduced-motion:reduce){#listen[aria-pressed=true] .cup{animation:none}}
-@media print{#listen{display:none}}
+@media print{#listen,#ear{display:none}}
+/* On a phone: a small tab on the edge that can be dragged, moved to the other side or tucked away. */
+#ear{display:contents}#tuck{display:none}
+@media(max-width:900px){#ear{position:fixed;right:0;bottom:24px;z-index:20;display:flex;height:48px;border:1px solid #22201f;border-right:0;border-radius:24px 0 0 24px;background:#ffe07a;color:#22201f;box-shadow:0 4px 14px #0004;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+#ear.moved{bottom:auto;top:clamp(64px,calc(var(--y)*100svh - 24px),calc(100svh - 72px))}#ear.left{right:auto;left:0;flex-direction:row-reverse;border-right:1px solid #22201f;border-left:0;border-radius:0 24px 24px 0}
+#ear #listen{position:static;width:46px;height:100%;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;transition:width .18s ease-out}#ear #listen svg{width:28px;height:28px}
+#tuck{display:grid;place-items:center;width:26px;height:100%;padding:0;border:0;background:none;color:inherit}#tuck svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#ear.left #tuck svg,#ear.away #tuck svg{rotate:180deg}#ear.left.away #tuck svg{rotate:0deg}
+#ear.away{border-radius:12px 0 0 12px}#ear.left.away{border-radius:0 12px 12px 0}#ear.away #listen{width:0;visibility:hidden}#ear.held{border:1px solid #22201f;border-radius:24px;box-shadow:0 10px 26px #0006}
+#ear:has(#listen[aria-pressed=true]){background:#1f3a5f;color:#fff;border-color:#fff}#ear :focus-visible{outline-offset:-4px}
+.ear-left #aid{left:auto;right:24px}.can-listen .foot{padding-bottom:84px}.tc #ear{top:auto;bottom:calc(55svh + 96px);z-index:8}}
+@media(prefers-reduced-motion:reduce){#ear #listen{transition:none}}
 ::highlight(word){background-color:#ffc61a;color:#14181d}.told{outline:calc(5*var(--u)) solid #ffc61a!important;outline-offset:calc(-1*var(--u));box-shadow:0 0 0 calc(6*var(--u)) #22201f!important}
 
 /* The small copy of the picture being described. */
@@ -243,3 +256,7 @@ dialog.large{border:0;padding:0;margin:auto;max-width:94vw;max-height:94svh;back
 
 /* Language levels, as tags. */
 .tongues{gap:calc(10*var(--u))}.tongues .tag{display:inline-block;margin-left:calc(6*var(--u));padding:calc(3*var(--u)) calc(10*var(--u));border-radius:calc(6*var(--u));background:#dbe6f3;color:#1f3a5f;font-size:calc(15*var(--u));font-weight:600;line-height:1.3;vertical-align:middle}.code .tongues .tag{background:#ffc61a;color:#14181d}
+
+/* Card pictures: square, whole at every size, on a background that matches their edges. The plug-in's icon sits beside the picture. */
+.boxes .face-card .art.sq{border:0;grid-template:minmax(0,1fr)/minmax(0,1fr)}.boxes .face-card .art.sq img{object-fit:contain;object-position:center}.boxes .face-card .art.sq img[src*="dock-to-stock"]{object-position:bottom}
+.boxes .face-card>.badge{position:absolute;right:calc(28*var(--u));bottom:calc(28*var(--u));width:calc(84*var(--u));height:calc(84*var(--u));object-fit:contain;border-radius:22%;box-shadow:0 calc(6*var(--u)) calc(18*var(--u)) #0004}@container(max-width:900px){.boxes .face-card>.badge{display:none}.boxes .face-card .art.sq{border-bottom:1px solid var(--line)}}

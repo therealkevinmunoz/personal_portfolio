@@ -1,25 +1,32 @@
 {
   const $ = (id) => document.getElementById(id);
-  // The hidden page: note each project opened in this browser session. Once all have been, the next link on the
-  // last project leads to my contact card.
+  // The hidden page: note each project opened in this browser session. The end depends on where someone started: once
+  // they have been all the way around, the link back to their first project leads to my contact card instead.
+  // Going around the home page's carousel opens it too ("met").
   const list = document.querySelector("[data-all]");
   if (list) {
     const KEY = "projects-opened", every = list.dataset.all.split(" "), here = location.pathname.split("/").pop().replace(/\.html$/, "");
     const read = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || []; } catch { return []; } }, full = () => { const l = read(); return every.every((s) => l.includes(s)); };
     if (every.includes(here) && !read().includes(here)) try { sessionStorage.setItem(KEY, JSON.stringify([...read(), here])); } catch {}
-    const open = full();
+    const met = () => { try { return sessionStorage.getItem("met"); } catch {} }, open = full() || !!met();
     if (open) {
       const shut = document.querySelector("[data-locked]"); if (shut) { shut.hidden = true; document.querySelector("[data-open]").hidden = false; }
       const n = document.querySelector(".pager[data-all] p"); if (n) n.textContent = n.textContent.replace(/\d+$/, every.length + 1);
-      const side = here === every[every.length - 1] ? "next" : "";
+      const seen = read(), first = every.indexOf(seen[0]), at = (i) => every[(i + every.length) % every.length], back = seen[1] === at(first - 1);
+      const side = first < 0 || !every.includes(here) ? "" : !back && here === at(first - 1) ? "next" : back && here === at(first + 1) ? "prev" : "";
+      // On the contact card, Next goes back to where they started.
+      if (shut && first >= 0) for (const [rel, slug] of [["prev", at(first - 1)], ["next", at(first)]]) {
+        const a = document.querySelector(`.ends a[rel=${rel}]`), from = document.querySelector(`.rainbow a[href="${slug}.html"]`);
+        if (a && from) { a.href = from.getAttribute("href"); a.querySelector("strong").textContent = from.textContent; if (rel === "next") a.style.setProperty("--tint", from.style.getPropertyValue("--tint")); }
+      }
       if (side) document.querySelectorAll(`.pager[data-all] a[rel=${side}], .ends a[rel=${side}]`).forEach((a) => {
         a.href = "meet-the-engineer.html"; const name = list.dataset.title;
-        if (a.closest(".pager")) { a.querySelector("span").textContent = name; a.setAttribute("aria-label", `Next page: ${name}`); }
-        else { a.querySelector("strong").textContent = name; a.querySelector("span").textContent = "Next page"; a.style.setProperty("--tint", "#1f3a5f"); }
+        if (a.closest(".pager")) { a.querySelector("span").textContent = name; a.setAttribute("aria-label", `${side === "next" ? "Next" : "Previous"} page: ${name}`); }
+        else { a.querySelector("strong").textContent = name; a.querySelector("span").textContent = side === "next" ? "Next page" : "Previous page"; a.style.setProperty("--tint", "#1f3a5f"); }
       });
     }
     // Coming back with the browser's Back button can show an older copy of the page.
-    addEventListener("pageshow", (e) => { if (e.persisted && full() !== open) location.reload(); });
+    addEventListener("pageshow", (e) => { if (e.persisted && (full() || !!met()) !== open) location.reload(); });
   }
   document.querySelectorAll("[data-player]").forEach((box) => {
     const figs = [...box.querySelectorAll("figure")], btns = [...box.querySelectorAll(".rail button")], cap = box.querySelector(".caption");
@@ -55,17 +62,31 @@
     };
     let due = 0; const ask = () => { due ||= requestAnimationFrame(() => { due = 0; paint(); }); };
     const tell = (i) => { const s = `${wrap(i) - count + 1} of ${count}`; if ($("spot").textContent !== s) $("spot").textContent = s; };
-    const show = () => { const k = wrap(cur) - count; tell(cur); try { sessionStorage.setItem("box", k); } catch {} };
+    // The end is wherever someone started. lap counts the cards moved from there, one way or the other. A full
+    // circle opens the contact card in place of the first card again, and the next lap starts from here.
+    let lap = 0, last = -1, leaving = false; try { lap = +sessionStorage.getItem("lap") || 0; } catch {}
+    const step = (k) => (last < 0 ? 0 : ((k - last + count * 1.5) % count) - count / 2), around = (n) => Math.abs(n) >= count && !document.body.classList.contains("tc");
+    const keep = (n) => { lap = n; try { sessionStorage.setItem("lap", n); } catch {} };
+    const meet = () => {
+      if (leaving) return; leaving = true; keep(0); const to = document.body.classList.contains("code") ? "code" : "design";
+      const leave = () => { location.href = real[0].getAttribute("href").replace(/[^/]+$/, "meet-the-engineer.html"); };
+      try { sessionStorage.setItem("met", "1"); } catch {}
+      if (still.matches) return leave();
+      const shade = document.createElement("div"); shade.className = `shade to-${to}`; document.body.append(shade);
+      setTimeout(() => { try { sessionStorage.setItem("lights", to); } catch {} leave(); }, 180);
+    };
+    addEventListener("pageshow", (e) => { if (e.persisted) { document.querySelector(".shade")?.remove(); leaving = false; jump(wrap(cur)); } });
+    const show = () => { const k = wrap(cur) - count; tell(cur); keep((lap + step(k)) % count); last = k; try { sessionStorage.setItem("box", k); } catch {} };
     const jump = (i) => { row.style.scrollSnapType = "none"; row.scrollTo({ left: left(i), behavior: "instant" }); cur = i; row.style.scrollSnapType = ""; paint(); };
     const near = () => all.reduce((m, b, i) => (Math.abs(left(i) - row.scrollLeft) < Math.abs(left(m) - row.scrollLeft) ? i : m), 0);
     const settle = () => { if (drag) return; if (goal && Math.abs(left(cur) - row.scrollLeft) >= 3) { if (tries++ < 12) { clearTimeout(wait); wait = setTimeout(settle, 140); return; } jump(cur); } goal = false; const i = near(); cur = i; if (Math.abs(left(i) - row.scrollLeft) < 3) { row.style.scrollSnapType = ""; if (wrap(i) !== i) jump(wrap(i)); } show(); };
-    const go = (d) => { if (wrap(cur) !== cur) { const off = row.scrollLeft - left(cur), i = wrap(cur); jump(i); row.style.scrollSnapType = "none"; row.scrollTo({ left: left(i) + off, behavior: "instant" }); } cur += d; goal = true; tries = 0; row.style.scrollSnapType = "none"; row.scrollTo({ left: left(cur), behavior: still.matches ? "instant" : "smooth" }); show(); clearTimeout(wait); wait = setTimeout(settle, 160); };
+    const go = (d, tour) => { if (!tour && d && around(lap + d)) return meet(); if (wrap(cur) !== cur) { const off = row.scrollLeft - left(cur), i = wrap(cur); jump(i); row.style.scrollSnapType = "none"; row.scrollTo({ left: left(i) + off, behavior: "instant" }); } cur += d; goal = true; tries = 0; row.style.scrollSnapType = "none"; row.scrollTo({ left: left(cur), behavior: still.matches ? "instant" : "smooth" }); show(); clearTimeout(wait); wait = setTimeout(settle, 160); };
     // Still moving near an edge: slip back one full set. The cards look the same there, so nothing seems to change.
     const slip = () => { const x = row.scrollLeft, d = x < left(2) ? 1 : x > left(all.length - 3) ? -1 : 0; if (!d || goal) return; const s = row.style.scrollSnapType; row.style.scrollSnapType = "none"; row.scrollTo({ left: x + d * round(), behavior: "instant" }); row.style.scrollSnapType = s; if (drag) drag.from += d * round(); cur = near(); };
-    row.addEventListener("scroll", () => { slip(); ask(); tell(goal ? cur : near()); clearTimeout(wait); wait = setTimeout(settle, 140); });
+    row.addEventListener("scroll", () => { slip(); ask(); if (!goal && !drag && around(lap + step(wrap(near()) - count))) return meet(); tell(goal ? cur : near()); clearTimeout(wait); wait = setTimeout(settle, 140); });
     row.addEventListener("keydown", (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); go(d); } });
     // The headphones ask for a card by its number. Take the shorter way round.
-    row.addEventListener("front", (e) => { let d = e.detail - (wrap(cur) - count); if (d > count / 2) d -= count; if (d < -count / 2) d += count; if (d) go(d); });
+    row.addEventListener("front", (e) => { let d = e.detail - (wrap(cur) - count); if (d > count / 2) d -= count; if (d < -count / 2) d += count; if (d) { go(d, true); keep(0); } });
     row.addEventListener("wheel", () => { if (goal) { goal = false; row.style.scrollSnapType = ""; } }, { passive: true });
     row.addEventListener("pointerdown", (e) => { moved = false; if (goal) { goal = false; row.style.scrollSnapType = ""; } if (e.pointerType === "mouse" && !e.button) { settle(); drag = { x: e.clientX, from: row.scrollLeft }; } });
     addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) { moved = true; row.classList.add("held"); row.style.scrollSnapType = "none"; } if (moved) row.scrollTo({ left: drag.from - dx, behavior: "instant" }); });
@@ -208,6 +229,27 @@
     }));
     pick(notes[0]);
   });
+  // The rainbow: a mouse shows a name and a click opens it. A finger can slide along to read every name first.
+  // Nothing opens until the name, or the color already chosen, is tapped.
+  const bar = document.querySelector(".rainbow");
+  if (bar) {
+    const links = [...bar.children]; let on = null, before = null, slid = false, down = null, touch = false;
+    const pick = (a) => { if (a === on) return; on?.classList.remove("on"); on = a; on?.classList.add("on"); };
+    const under = (x) => { const r = bar.getBoundingClientRect(); return links[Math.max(0, Math.min(links.length - 1, Math.floor((x - r.left) / r.width * links.length)))]; };
+    bar.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") { bar.classList.remove("touch"); pick(e.target.closest("a")); } });
+    bar.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") pick(null); });
+    bar.addEventListener("pointerdown", (e) => {
+      touch = e.pointerType !== "mouse"; if (!touch) return;
+      bar.classList.add("touch"); before = on; slid = false; down = null;
+      if (e.target.closest("span")) return; // the name itself: a tap opens it
+      down = e.clientX; bar.setPointerCapture(e.pointerId); pick(under(e.clientX));
+    });
+    bar.addEventListener("pointermove", (e) => { if (down === null || e.pointerType === "mouse") return; if (Math.abs(e.clientX - down) > 6) slid = true; pick(under(e.clientX)); });
+    for (const t of ["pointerup", "pointercancel"]) bar.addEventListener(t, () => { down = null; });
+    bar.addEventListener("click", (e) => { if (!touch || !e.detail || e.target.closest("span")) return; e.preventDefault(); if (!slid && on && on === before) location.href = on.href; });
+    document.addEventListener("pointerdown", (e) => { if (!bar.contains(e.target)) pick(null); });
+    addEventListener("pageshow", (e) => { if (e.persisted) pick(null); });
+  }
   // The design and code switch: slide the knob, cover the page, then open the other version.
   // To code, black closes in from the top and bottom. To design, yellow opens out from the center. style.css has the moves.
   const flip = document.querySelector(".swap");

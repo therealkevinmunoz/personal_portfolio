@@ -217,6 +217,45 @@
   };
   if (listen && speech) {
     listen.hidden = false; document.body.classList.add('can-listen');
+    // On a phone the headphones are a small tab on the left edge of the screen. Drag it up, down or to the other side.
+    // The arrow, or a drag into the edge, tucks it away. style.css leaves the big round button on wider screens.
+    const ear = document.createElement('div'), tuck = document.createElement('button'), small = matchMedia('(max-width:900px)');
+    ear.id = 'ear'; tuck.id = 'tuck'; tuck.type = 'button';
+    tuck.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+    listen.before(ear); ear.append(listen, tuck);
+    let at = { left: true, y: null, away: false }, from = null, dragged = false;
+    try { at = { ...at, ...JSON.parse(localStorage.getItem('headphones')) }; } catch {}
+    const place = (save) => {
+      ear.classList.toggle('left', at.left); ear.classList.toggle('away', at.away); document.body.classList.toggle('ear-left', at.left);
+      if (at.y === null) ear.style.removeProperty('--y'); else ear.style.setProperty('--y', at.y);
+      ear.classList.toggle('moved', at.y !== null);
+      const s = at.away ? 'Show the headphones' : 'Tuck the headphones away'; tuck.setAttribute('aria-label', s); tuck.title = s;
+      if (save) try { localStorage.setItem('headphones', JSON.stringify(at)); } catch {}
+    };
+    const height = (y) => Math.max(.1, Math.min(.94, y / innerHeight));
+    place();
+    tuck.addEventListener('click', () => { at.away = !at.away; place(true); });
+    ear.addEventListener('pointerdown', (e) => { dragged = false; if (small.matches && !e.button) { const r = ear.getBoundingClientRect(); from = { x: e.clientX, y: e.clientY, r }; } });
+    addEventListener('pointermove', (e) => {
+      if (!from) return; const x = e.clientX - from.x, y = e.clientY - from.y;
+      if (!dragged && Math.hypot(x, y) < 8) return;
+      if (!dragged) { dragged = true; ear.classList.add('held'); try { ear.setPointerCapture(e.pointerId); } catch {} }
+      ear.style.translate = `${x}px ${y}px`;
+    });
+    const drop = (e) => {
+      if (!from) return; const { r, y } = from; from = null; if (!dragged) return;
+      ear.classList.remove('held'); ear.style.translate = '';
+      if (e.type === 'pointerup') { at = { left: e.clientX < innerWidth / 2, y: height(r.top + r.height / 2 + e.clientY - y), away: Math.min(e.clientX, innerWidth - e.clientX) < 14 }; place(true); }
+    };
+    addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+    ear.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+    // The same moves with the arrow keys.
+    ear.addEventListener('keydown', (e) => {
+      if (!small.matches || !/^Arrow/.test(e.key)) return; e.preventDefault();
+      const r = ear.getBoundingClientRect(), y = r.top + r.height / 2;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') at.left = e.key === 'ArrowLeft'; else at.y = height(y + (e.key === 'ArrowUp' ? -48 : 48));
+      place(true);
+    });
     listen.addEventListener('click', () => {
       if (voice) return quiet();
       cancelAnimationFrame(raf); raf = 0; now.clear();
