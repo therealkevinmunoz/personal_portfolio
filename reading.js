@@ -158,7 +158,7 @@
     for (const x of look ? [look, el] : [el]) for (let p = x.parentElement; p && p !== main && p.id !== 'boxes'; p = p.parentElement) { // rows that swipe sideways on a phone
       if (p.scrollWidth > p.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(p).overflowX)) { const a = x.getBoundingClientRect(), b = p.getBoundingClientRect(); p.scrollTo({ left: p.scrollLeft + (a.left + a.right - b.left - b.right) / 2, behavior: how }); break; }
     }
-    const h = document.body.classList.contains('tc') && innerWidth <= 900 ? innerHeight * .45 - 84 : innerHeight - (innerWidth < 1200 ? 100 : 0), // History covers the lower part of a phone
+    const h = document.body.classList.contains('tc') && innerWidth <= 900 ? Math.max(120, innerHeight * (1 - (parseFloat(document.body.style.getPropertyValue('--rise')) || 55) / 100) - 84) : innerHeight - (innerWidth < 1200 ? 100 : 0), // History covers the lower part of a phone
       t = el.getBoundingClientRect(), v = look ? look.getBoundingClientRect() : t;
     const top = Math.min(t.top, v.top), bottom = Math.max(t.bottom, v.bottom);
     let by = 0;

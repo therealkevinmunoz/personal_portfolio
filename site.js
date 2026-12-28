@@ -147,17 +147,36 @@
     side.hidden = true; side.setAttribute("aria-label", "History"); title.tabIndex = -1;
     shut.type = "button"; shut.setAttribute("aria-label", "Close history"); shut.textContent = "\u00d7";
     // The left edge can be dragged, or moved with the arrow keys. It stops at the middle of the page.
-    const grip = make("div", "grip"), LOW = 280, USUAL = 360; let size = USUAL;
-    const resize = (w) => { const half = Math.floor(document.documentElement.clientWidth / 2); size = w; const now = Math.round(Math.max(LOW, Math.min(w, half))); document.body.style.setProperty("--side", now + "px"); grip.setAttribute("aria-valuemin", LOW); grip.setAttribute("aria-valuemax", half); grip.setAttribute("aria-valuenow", now); return now; };
+    const small = matchMedia("(max-width:900px)"), grip = make("div", "grip"), LOW = 280, USUAL = 360; let size = USUAL;
+    let rise = 55, pull = null; try { rise = +localStorage.getItem("history-height") || 55; } catch {}
+    const lift = (r, low = 25) => {
+      rise = Math.max(low, Math.min(r, 88)); document.body.style.setProperty("--rise", rise.toFixed(1) + "svh"); document.body.classList.toggle("high", rise > 65);
+      grip.setAttribute("aria-orientation", "horizontal"); grip.setAttribute("aria-valuemin", 25); grip.setAttribute("aria-valuemax", 88); grip.setAttribute("aria-valuenow", Math.round(rise));
+    };
+    const settle = (r) => { lift(r); try { localStorage.setItem("history-height", Math.round(rise)); } catch {} };
+    const resize = (w) => { if (small.matches) { lift(rise); return size = w; } grip.setAttribute("aria-orientation", "vertical"); const half = Math.floor(document.documentElement.clientWidth / 2); size = w; const now = Math.round(Math.max(LOW, Math.min(w, half))); document.body.style.setProperty("--side", now + "px"); grip.setAttribute("aria-valuemin", LOW); grip.setAttribute("aria-valuemax", half); grip.setAttribute("aria-valuenow", now); return now; };
     const keep = (w) => { size = resize(w); dispatchEvent(new Event("resize")); try { localStorage.setItem("history-width", size); } catch {} };
-    grip.tabIndex = 0; grip.setAttribute("role", "separator"); grip.setAttribute("aria-orientation", "vertical"); grip.setAttribute("aria-label", "Resize history"); grip.title = "Drag to resize"; grip.dataset.cursor = "off";
-    grip.addEventListener("pointerdown", (e) => { e.preventDefault(); grip.setPointerCapture(e.pointerId); document.body.classList.add("sizing"); });
-    grip.addEventListener("pointermove", (e) => { if (grip.hasPointerCapture(e.pointerId)) keep(document.documentElement.clientWidth - e.clientX); });
+    grip.tabIndex = 0; grip.setAttribute("role", "separator"); grip.setAttribute("aria-label", "Resize history"); grip.title = "Drag to resize"; grip.dataset.cursor = "off";
+    grip.addEventListener("pointerdown", (e) => { if (small.matches) return; e.preventDefault(); grip.setPointerCapture(e.pointerId); document.body.classList.add("sizing"); });
+    grip.addEventListener("pointermove", (e) => { if (!small.matches && grip.hasPointerCapture(e.pointerId)) keep(document.documentElement.clientWidth - e.clientX); });
     grip.addEventListener("lostpointercapture", () => document.body.classList.remove("sizing"));
-    grip.addEventListener("dblclick", () => keep(USUAL));
-    grip.addEventListener("keydown", (e) => { const d = e.key === "ArrowLeft" ? 24 : e.key === "ArrowRight" ? -24 : 0; if (d) { e.preventDefault(); keep(+grip.getAttribute("aria-valuenow") + d); } });
+    grip.addEventListener("dblclick", () => { if (!small.matches) keep(USUAL); });
+    grip.addEventListener("keydown", (e) => { if (small.matches) return; const d = e.key === "ArrowLeft" ? 24 : e.key === "ArrowRight" ? -24 : 0; if (d) { e.preventDefault(); keep(+grip.getAttribute("aria-valuenow") + d); } });
     try { size = +localStorage.getItem("history-width") || USUAL; } catch {}
     resize(size); addEventListener("resize", () => { const old = document.body.style.getPropertyValue("--side"); resize(size); if (old !== document.body.style.getPropertyValue("--side")) dispatchEvent(new Event("resize")); });
+    // On a phone, History comes up from the bottom. Drag its handle or title to make it taller or shorter, tap the handle
+    // for tall or usual, or drag it all the way down to close it. The height is a percentage of the screen.
+    for (const part of [grip, head]) {
+      part.addEventListener("pointerdown", (e) => { if (!small.matches || e.button || e.target.closest("button")) return; pull = { y: e.clientY, from: rise, now: rise, each: rise / side.offsetHeight, moved: false }; part.setPointerCapture(e.pointerId); });
+      part.addEventListener("pointermove", (e) => { if (!pull) return; const d = pull.y - e.clientY; if (!pull.moved && Math.abs(d) < 5) return; pull.moved = true; document.body.classList.add("sizing"); pull.now = pull.from + d * pull.each; lift(pull.now, 8); });
+      part.addEventListener("lostpointercapture", (e) => {
+        if (!pull) return; const p = pull; pull = null; document.body.classList.remove("sizing");
+        if (p.moved && e.type !== "pointercancel" && p.now < 18) { lift(p.from); set(false, true); }
+        else if (p.moved) settle(p.now);
+        else if (part === grip) settle(p.from > 70 ? 55 : 88);
+      });
+    }
+    grip.addEventListener("keydown", (e) => { const d = e.key === "ArrowUp" ? 6 : e.key === "ArrowDown" ? -6 : 0; if (d && small.matches) { e.preventDefault(); settle(rise + d); } });
     head.append(title, shut); side.append(grip, head, list); document.body.append(side);
     const every = new Set();
     // Marks these parts and nothing else. A box of removed text shows only the lines that are marked.
