@@ -12,7 +12,7 @@
 button.find{border:0;text-align:left}.find.wide{width:min(250px,60%);color:#22201f}input.find{border:0;font-size:16px}.found{position:absolute;right:12px;top:42px;background:#fff;border-radius:6px;box-shadow:0 8px 24px #0004;padding:6px;width:min(250px,60%)}.found .ic{margin-left:auto}.found .p{min-height:32px}.found h5{margin:6px 8px 0;font-size:12px;color:#5f5a58}
 .hot{outline:3px solid #b83222;outline-offset:2px;cursor:pointer;animation:p 1.4s infinite}@keyframes p{50%{outline-color:#b8322255}}@media(prefers-reduced-motion:reduce){.hot{animation:none}}
 .full{height:100%;background:#fff}.who{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #dedbd8}.who em{flex:none;width:36px;height:36px;border-radius:50%;background:#fdbb16;display:grid;place-items:center;font:700 16px/1 Arial}.who strong,.who small{display:block}.who small{color:#5f5a58}.none{text-align:center;margin-top:24px;font-size:14px}.type{display:flex;gap:8px;margin-top:auto}.type input{flex:1;min-width:0;height:40px;border:1px solid #b9bcbe;border-radius:6px;padding:0 10px}.type button{border:0;border-radius:6px;background:#2f6fb3;color:#fff;padding:0 16px;min-height:40px}.type button:disabled{opacity:.45}
-.panel{position:absolute;right:16px;bottom:12px;top:52px;width:min(330px,calc(100% - 32px));background:#fff;border-radius:10px;box-shadow:0 10px 30px #0004;padding:10px 12px;display:flex;flex-direction:column}.panel h4{margin:0 0 6px;font-size:15px}.chatb{position:absolute;right:18px;bottom:16px;width:52px;height:52px;border:0;border-radius:50%;background:#1f3a5f;display:grid;place-items:center}.chatb svg{width:26px;stroke:#fff}
+.panel{position:absolute;right:16px;bottom:12px;top:52px;width:min(330px,calc(100% - 32px));background:#fff;border-radius:10px;box-shadow:0 10px 30px #0004;padding:10px 12px;display:flex;flex-direction:column}.panel h4{margin:0 0 6px;font-size:15px}.panel [type=search]{width:100%;height:38px;flex:none;border:1px solid #b9bcbe;border-radius:6px;padding:0 10px;margin:0 0 6px;font-size:16px;background:#fff;color:inherit}.panel .none{margin:14px 0 0;color:#5f5a58}.panel .p[hidden]{display:none}.chatb{position:absolute;right:18px;bottom:16px;width:52px;height:52px;border:0;border-radius:50%;background:#1f3a5f;display:grid;place-items:center}.chatb svg{width:26px;stroke:#fff}
 .bub{align-self:flex-end;background:#e3eef8;border-radius:10px 10px 2px 10px;padding:8px 12px;margin:6px 0;max-width:80%;justify-self:end}
 .why{margin:12px 0 0;min-height:44px;max-width:70ch}.again{min-height:44px;border:1px solid #22201f;background:#fff;border-radius:6px;padding:0 18px;font-weight:600;cursor:pointer}
 .note{color:#5f5a58;font-size:13px;margin:10px 0 0}:focus-visible{outline:3px solid #1f3a5f;outline-offset:2px}.hot:focus-visible{outline-color:#b83222}
@@ -44,7 +44,7 @@ button.find{border:0;text-align:left}.find.wide{width:min(250px,60%);color:#2220
     ],
     [
       ["Open the chat", () => bar() + front + `<button class="chatb hot" data-go aria-label="Open chat">${CHAT}</button>`, "One button in the corner of the front page.", 0],
-      ["Choose Ben", () => bar() + front + `<div class="panel"><h4>Chat</h4>${people(1)}</div>`, "The panel opens on the people in this space, with a search box in the real one.", 0],
+      ["Choose Ben", () => bar() + front + `<div class="panel"><h4>Chat</h4><input type="search" data-find aria-label="Search people" placeholder="Search people" autocomplete="off" maxlength="40">${people(1)}<p class="none" role="status" hidden>No one matches that name.</p></div>`, "The panel opens on the people in this space. Pick Ben from the list, or type part of a name to filter it.", 0],
       ["Write your message and send it", (t) => bar() + front + `<div class="panel"><h4>Ben Whitlock</h4><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end">${box(t)}</div></div>`, "These are Kintone’s own messages in a panel. The front page stays where it was.", 0],
     ],
   ];
@@ -55,9 +55,14 @@ button.find{border:0;text-align:left}.find.wide{width:min(250px,60%);color:#2220
     $("do").textContent = sent ? "Sent" : s[0]; $("count").textContent = sent ? `${n} steps, ${pages(s[3]).toLowerCase()}` : `Step ${i + 1} of ${n}. ${pages(s[3])}`;
     $("k").innerHTML = s[1](sent && line(sent));
     $("why").innerHTML = sent ? `<button class="again" type="button">${w ? "Try it the old way" : "Try it with Member Chat"}</button>` : s[2];
-    const go = $("k").querySelector("[data-go]"), form = $("k").querySelector("form"), type = $("k").querySelector("[data-type]");
+    const go = $("k").querySelector("[data-go]"), form = $("k").querySelector("form"), type = $("k").querySelector("[data-type]"), find = $("k").querySelector("[data-find]");
     if (go) go.onclick = () => { i++; draw("", true); };
     if (type) type.oninput = () => { $("k").querySelector(".found").hidden = !/^\s*b/i.test(type.value); if (/^\s*ben/i.test(type.value)) { i++; draw("", true); } };
+    if (find) find.oninput = () => { // the list narrows with each letter, like the real panel
+      const words = find.value.trim().toLowerCase(), rows = [...$("k").querySelectorAll(".panel .p")];
+      rows.forEach((r) => { r.hidden = !r.lastChild.textContent.toLowerCase().includes(words); });
+      $("k").querySelector(".panel .none").hidden = rows.some((r) => !r.hidden);
+    };
     if (form) { form.onsubmit = (e) => { e.preventDefault(); draw(form.firstChild.value.trim() || form.firstChild.placeholder, true); }; }
     if (sent) $("why").firstChild.onclick = () => { w = 1 - w; i = 0; draw("", true); };
     if (focus) (go || type || form?.firstChild || $("why").firstChild).focus({ preventScroll: true });
